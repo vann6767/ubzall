@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sessions — DarkNet Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0B0A14; color: #F3F1FA; font-family: 'Inter', sans-serif; min-height: 100vh; padding: 20px; }
+        .bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.2; }
+        .bg-blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.25; }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+        .glass { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; backdrop-filter: blur(20px) saturate(140%); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        .wrapper { max-width: 1000px; margin: 0 auto; }
+        .header-dash { padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .header-dash .greeting h1 { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p { font-size: 13px; color: #888; margin-top: 2px; }
+        .header-dash .user-info { display: flex; align-items: center; gap: 14px; }
+        .header-dash .user-info .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #9B7BFF, #FF7BC4); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; }
+        .header-dash .user-info .name { font-weight: 600; font-size: 14px; }
+        .header-dash .user-info .role { font-size: 11px; color: #888; }
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 10px; background: rgba(155,123,255,0.1); border: 1px solid rgba(155,123,255,0.2); color: #9B7BFF; text-decoration: none; font-size: 13px; font-weight: 500; transition: 0.3s; cursor: pointer; }
+        .back-btn:hover { background: rgba(155,123,255,0.2); }
+
+        .sessions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; padding: 20px; }
+        .session-card { background: rgba(255,255,255,0.03); border-radius: 12px; padding: 16px; border: 1px solid rgba(255,255,255,0.05); text-align: center; transition: 0.3s; }
+        .session-card:hover { background: rgba(255,255,255,0.06); transform: translateY(-4px); }
+        .session-card .ip { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; color: #9B7BFF; }
+        .session-card .os { font-size: 13px; color: #888; margin-top: 4px; }
+        .session-card .status { font-size: 11px; color: #22c55e; margin-top: 6px; }
+        .session-card .status .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; margin-right: 4px; }
+        .session-card .time { font-size: 11px; color: #555; margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+        .session-card .btn-kill { margin-top: 10px; padding: 4px 16px; border-radius: 6px; background: rgba(239,68,68,0.15); color: #ef4444; border: none; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .session-card .btn-kill:hover { background: rgba(239,68,68,0.25); }
+        .list-empty { text-align: center; padding: 40px 20px; color: #555; }
+        .list-empty i { font-size: 48px; display: block; margin-bottom: 12px; color: #3a3a4a; }
+        @media (max-width: 600px) { .header-dash { flex-direction: column; align-items: stretch; text-align: center; } .header-dash .user-info { justify-content: center; } }
+    </style>
+</head>
+<body>
+    <video class="bg-video" autoplay muted loop playsinline><source src="assets/intro.mp4" type="video/mp4"></video>
+    <div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+    <audio id="bgSound" loop preload="auto"><source src="assets/music.mp3" type="audio/mpeg"></audio>
+
+    <div class="wrapper">
+        <header class="header-dash glass">
+            <div class="greeting"><h1><i class="fas fa-users" style="color:#9B7BFF;"></i> Sessions <span>Manager</span></h1><p>Kelola sesi aktif</p></div>
+            <div class="user-info"><div class="avatar" id="dashAvatar">Z</div><div><div class="name" id="dashName">zii17</div><div class="role" id="dashRole">ADMIN</div></div><a href="private.html" class="back-btn"><i class="fas fa-arrow-left"></i> Kembali</a></div>
+        </header>
+
+        <div class="glass" style="padding:10px;">
+            <div class="sessions-grid" id="sessionsGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        const sound = document.getElementById('bgSound');
+        document.addEventListener("click", function playOnClick() { sound.play(); document.removeEventListener("click", playOnClick); document.removeEventListener("touchstart", playOnClick); }, { once: true });
+        document.addEventListener("touchstart", function playOnTouch() { sound.play(); document.removeEventListener("click", playOnTouch); document.removeEventListener("touchstart", playOnTouch); }, { once: true });
+
+        function loadUserData() { const userData = localStorage.getItem('currentUser'); if (userData) { const user = JSON.parse(userData); const username = user.username || 'zii17'; const role = user.role || 'admin'; document.getElementById('dashName').textContent = username; document.getElementById('dashRole').textContent = role.toUpperCase(); document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase(); } }
+        loadUserData();
+
+        let sessions = JSON.parse(localStorage.getItem('darknet_sessions')) || [];
+        if (sessions.length === 0) {
+            sessions = [
+                { ip: '103.27.45.12', os: 'Windows 10', status: 'Active', time: '23:47' },
+                { ip: '185.199.108.153', os: 'Windows Server', status: 'Active', time: '23:45' },
+                { ip: '45.77.232.11', os: 'Windows 11', status: 'Active', time: '23:43' },
+                { ip: '192.168.1.105', os: 'Windows 10', status: 'Active', time: '23:40' }
+            ];
+            localStorage.setItem('darknet_sessions', JSON.stringify(sessions));
+        }
+
+        function renderSessions() {
+            const container = document.getElementById('sessionsGrid');
+            if (sessions.length === 0) {
+                container.innerHTML = '<div class="list-empty" style="grid-column:1/-1;"><i class="fas fa-users"></i><div>Tidak ada sesi aktif</div></div>';
+                return;
+            }
+            let html = '';
+            sessions.forEach((s, index) => {
+                html += `<div class="session-card"><div class="ip">${s.ip}</div><div class="os">${s.os}</div><div class="status"><span class="dot"></span>${s.status}</div><div class="time">🕐 ${s.time}</div><button class="btn-kill" onclick="killSession(${index})"><i class="fas fa-skull"></i> Kill</button></div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function killSession(index) {
+            if (confirm('🔪 Kill session ' + sessions[index].ip + '?')) {
+                sessions.splice(index, 1);
+                localStorage.setItem('darknet_sessions', JSON.stringify(sessions));
+                renderSessions();
+                alert('✅ Session killed!');
+            }
+        }
+
+        // Auto refresh sessions (random new session)
+        setInterval(() => {
+            if (Math.random() > 0.7 && sessions.length < 10) {
+                const ips = ['103.27.45.' + Math.floor(Math.random() * 255), '192.168.1.' + Math.floor(Math.random() * 255), '10.0.0.' + Math.floor(Math.random() * 255)];
+                const oses = ['Windows 10', 'Windows 11', 'Windows Server', 'Linux', 'macOS'];
+                sessions.push({
+                    ip: ips[Math.floor(Math.random() * ips.length)],
+                    os: oses[Math.floor(Math.random() * oses.length)],
+                    status: 'Active',
+                    time: new Date().toLocaleTimeString('id-ID')
+                });
+                localStorage.setItem('darknet_sessions', JSON.stringify(sessions));
+                renderSessions();
+            }
+        }, 8000);
+
+        renderSessions();
+    </script>
+</body>
+</html>

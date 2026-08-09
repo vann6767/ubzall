@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Attack — DarkNet Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0B0A14; color: #F3F1FA; font-family: 'Inter', sans-serif; min-height: 100vh; padding: 20px; }
+        .bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.2; }
+        .bg-blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.25; }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+        .glass { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; backdrop-filter: blur(20px) saturate(140%); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        .wrapper { max-width: 1000px; margin: 0 auto; }
+        .header-dash { padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .header-dash .greeting h1 { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p { font-size: 13px; color: #888; margin-top: 2px; }
+        .header-dash .user-info { display: flex; align-items: center; gap: 14px; }
+        .header-dash .user-info .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #9B7BFF, #FF7BC4); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; }
+        .header-dash .user-info .name { font-weight: 600; font-size: 14px; }
+        .header-dash .user-info .role { font-size: 11px; color: #888; }
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 10px; background: rgba(155,123,255,0.1); border: 1px solid rgba(155,123,255,0.2); color: #9B7BFF; text-decoration: none; font-size: 13px; font-weight: 500; transition: 0.3s; cursor: pointer; }
+        .back-btn:hover { background: rgba(155,123,255,0.2); }
+
+        .ddos-container { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; }
+        .form-box { padding: 24px 22px; }
+        .form-box .title { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+        .form-box .sub { font-size: 13px; color: #888; margin-bottom: 16px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; color: #888; font-weight: 500; margin-bottom: 4px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #F3F1FA; font-size: 13px; font-family: 'JetBrains Mono', monospace; transition: 0.3s; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #9B7BFF; }
+        .form-group input::placeholder { color: #555; }
+        .form-group select option { background: #1a1a2e; }
+        .btn-start { width: 100%; padding: 14px; border-radius: 10px; background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: none; font-weight: 700; font-size: 16px; cursor: pointer; transition: 0.3s; margin-top: 4px; }
+        .btn-start:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(239,68,68,0.3); }
+        .btn-start.stop { background: linear-gradient(135deg, #22c55e, #16a34a); }
+
+        .list-box { padding: 24px 22px; }
+        .list-box .title { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+        .list-box .sub { font-size: 13px; color: #888; margin-bottom: 16px; }
+        .attack-item { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; border-left: 3px solid #ef4444; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; animation: fadeIn 0.3s ease; }
+        .attack-item .info .target { font-weight: 600; font-size: 14px; font-family: 'JetBrains Mono', monospace; }
+        .attack-item .info .detail { font-size: 12px; color: #666; }
+        .attack-item .actions button { padding: 4px 12px; border-radius: 6px; border: none; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .attack-item .actions .btn-stop-attack { background: #ef4444; color: #fff; }
+        .attack-item .actions .btn-stop-attack:hover { transform: scale(1.05); }
+        .attack-item .status-badge { font-size: 9px; padding: 2px 10px; border-radius: 30px; font-weight: 600; }
+        .attack-item .status-badge.running { background: rgba(239,68,68,0.15); color: #ef4444; }
+        .attack-item .status-badge.stopped { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .list-empty { text-align: center; padding: 40px 20px; color: #555; }
+        .list-empty i { font-size: 48px; display: block; margin-bottom: 12px; color: #3a3a4a; }
+        @keyframes fadeIn { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 820px) { .ddos-container { grid-template-columns: 1fr; } }
+        @media (max-width: 600px) { .header-dash { flex-direction: column; align-items: stretch; text-align: center; } .header-dash .user-info { justify-content: center; } .attack-item { flex-direction: column; align-items: stretch; text-align: center; } .attack-item .actions { justify-content: center; } }
+    </style>
+</head>
+<body>
+    <video class="bg-video" autoplay muted loop playsinline><source src="assets/intro.mp4" type="video/mp4"></video>
+    <div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+    <audio id="bgSound" loop preload="auto"><source src="assets/music.mp3" type="audio/mpeg"></audio>
+
+    <div class="wrapper">
+        <header class="header-dash glass">
+            <div class="greeting"><h1><i class="fas fa-bolt" style="color:#9B7BFF;"></i> DDoS <span>Attack</span></h1><p>Kelola serangan DDoS</p></div>
+            <div class="user-info"><div class="avatar" id="dashAvatar">Z</div><div><div class="name" id="dashName">zii17</div><div class="role" id="dashRole">ADMIN</div></div><a href="private.html" class="back-btn"><i class="fas fa-arrow-left"></i> Kembali</a></div>
+        </header>
+
+        <div class="ddos-container">
+            <div class="form-box glass">
+                <div class="title">⚡ Start DDoS Attack</div>
+                <div class="sub">Konfigurasi serangan</div>
+                <div class="form-group"><label>Target IP</label><input type="text" id="attackTarget" placeholder="185.199.108.153"></div>
+                <div class="form-group"><label>Method</label><select id="attackMethod"><option value="HTTP Flood">HTTP Flood</option><option value="SYN Flood">SYN Flood</option><option value="UDP Flood">UDP Flood</option><option value="ICMP Flood">ICMP Flood</option></select></div>
+                <div class="form-group"><label>Duration (detik)</label><input type="number" id="attackDuration" value="60"></div>
+                <button class="btn-start" onclick="startAttack()"><i class="fas fa-play"></i> Start Attack</button>
+            </div>
+
+            <div class="list-box glass">
+                <div class="title">📋 Attack Log</div>
+                <div class="sub" id="listSub">Belum ada serangan</div>
+                <div class="list" id="attackList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sound = document.getElementById('bgSound');
+        document.addEventListener("click", function playOnClick() { sound.play(); document.removeEventListener("click", playOnClick); document.removeEventListener("touchstart", playOnClick); }, { once: true });
+        document.addEventListener("touchstart", function playOnTouch() { sound.play(); document.removeEventListener("click", playOnTouch); document.removeEventListener("touchstart", playOnTouch); }, { once: true });
+
+        function loadUserData() { const userData = localStorage.getItem('currentUser'); if (userData) { const user = JSON.parse(userData); const username = user.username || 'zii17'; const role = user.role || 'admin'; document.getElementById('dashName').textContent = username; document.getElementById('dashRole').textContent = role.toUpperCase(); document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase(); } }
+        loadUserData();
+
+        let attacks = JSON.parse(localStorage.getItem('darknet_attacks')) || [];
+        if (attacks.length === 0) { attacks = [{ target: '185.199.108.153', method: 'HTTP Flood', duration: '60s', status: 'Running', date: new Date().toLocaleString('id-ID') }]; localStorage.setItem('darknet_attacks', JSON.stringify(attacks)); }
+
+        function renderAttacks() {
+            const container = document.getElementById('attackList');
+            const sub = document.getElementById('listSub');
+            if (attacks.length === 0) { sub.textContent = 'Belum ada serangan'; container.innerHTML = '<div class="list-empty"><i class="fas fa-bolt"></i><div>Kosong</div></div>'; return; }
+            sub.textContent = attacks.length + ' serangan tercatat';
+            let html = '';
+            attacks.forEach((item, index) => { const statusClass = item.status === 'Running' ? 'running' : 'stopped'; html += `<div class="attack-item"><div class="info"><div class="target">🎯 ${item.target}</div><div class="detail">${item.method} • ${item.duration} • ${item.date}</div><span class="status-badge ${statusClass}">${item.status}</span></div><div class="actions">${item.status === 'Running' ? `<button class="btn-stop-attack" onclick="stopAttack(${index})"><i class="fas fa-stop"></i> Stop</button>` : `<button class="btn-stop-attack" onclick="startAttack()" style="background:#22c55e;"><i class="fas fa-play"></i> Restart</button>`}</div></div>`; });
+            container.innerHTML = html;
+        }
+
+        function startAttack() {
+            const target = document.getElementById('attackTarget').value.trim() || '185.199.108.' + Math.floor(Math.random() * 255);
+            const method = document.getElementById('attackMethod').value;
+            const duration = document.getElementById('attackDuration').value || '60';
+            attacks.push({ target, method, duration: duration + 's', status: 'Running', date: new Date().toLocaleString('id-ID') });
+            localStorage.setItem('darknet_attacks', JSON.stringify(attacks));
+            renderAttacks();
+            document.getElementById('attackTarget').value = '';
+            alert('🚀 DDoS Attack started!\n\n🎯 Target: ' + target + '\n⚡ Method: ' + method + '\n⏱️ Duration: ' + duration + 's');
+        }
+
+        function stopAttack(index) {
+            if (confirm('🛑 Stop attack ke ' + attacks[index].target + '?')) { attacks[index].status = 'Stopped'; localStorage.setItem('darknet_attacks', JSON.stringify(attacks)); renderAttacks(); alert('✅ Attack stopped!'); }
+        }
+
+        renderAttacks();
+    </script>
+</body>
+</html>

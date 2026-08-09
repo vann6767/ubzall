@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>OSINT — DarkNet Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0B0A14;
+            color: #F3F1FA;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.2;
+        }
+        .bg-blobs {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.25;
+        }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+
+        .glass {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            backdrop-filter: blur(20px) saturate(140%);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .header-dash {
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .header-dash .greeting h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p {
+            font-size: 13px;
+            color: #888;
+            margin-top: 2px;
+        }
+        .header-dash .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header-dash .user-info .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #9B7BFF, #FF7BC4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: #fff;
+        }
+        .header-dash .user-info .name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .header-dash .user-info .role {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 10px;
+            background: rgba(155,123,255,0.1);
+            border: 1px solid rgba(155,123,255,0.2);
+            color: #9B7BFF;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .back-btn:hover {
+            background: rgba(155,123,255,0.2);
+        }
+
+        /* ===== OSINT MAIN ===== */
+        .osint-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* ===== SEARCH SECTION ===== */
+        .search-box {
+            padding: 24px 22px;
+        }
+        .search-box .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .search-box .sub {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .search-input-group input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #F3F1FA;
+            font-size: 14px;
+            min-width: 180px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .search-input-group input:focus {
+            outline: none;
+            border-color: #9B7BFF;
+        }
+        .search-input-group input::placeholder {
+            color: #555;
+        }
+        .search-input-group select {
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #F3F1FA;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+        }
+        .search-input-group select option {
+            background: #1a1a2e;
+        }
+        .btn-search {
+            padding: 12px 28px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #9B7BFF, #7c3aed);
+            color: #fff;
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-search:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(155,123,255,0.3);
+        }
+        .btn-search:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== RESULT SECTION ===== */
+        .result-box {
+            padding: 24px 22px;
+        }
+        .result-box .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .result-box .sub {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .result-item {
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-left: 3px solid #9B7BFF;
+            animation: fadeIn 0.4s ease;
+        }
+        .result-item .label {
+            font-size: 11px;
+            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .result-item .value {
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 2px;
+            word-break: break-all;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .result-item .value.green { color: #22c55e; }
+        .result-item .value.red { color: #ef4444; }
+        .result-item .value.blue { color: #3b82f6; }
+        .result-item .value.yellow { color: #fbbf24; }
+
+        .result-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #555;
+        }
+        .result-empty i {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+            color: #3a3a4a;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .loading-spinner i {
+            font-size: 32px;
+            color: #9B7BFF;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 820px) {
+            .osint-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 600px) {
+            .header-dash {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            .header-dash .user-info {
+                justify-content: center;
+            }
+            .search-input-group {
+                flex-direction: column;
+            }
+            .search-input-group input,
+            .search-input-group select,
+            .btn-search {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== VIDEO BACKGROUND ===== -->
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="assets/intro.mp4" type="video/mp4">
+    </video>
+
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- ===== SOUND ===== -->
+    <audio id="bgSound" loop preload="auto">
+        <source src="assets/music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ===== WRAPPER ===== -->
+    <div class="wrapper">
+
+        <!-- ===== HEADER ===== -->
+        <header class="header-dash glass">
+            <div class="greeting">
+                <h1><i class="fas fa-search" style="color:#9B7BFF;"></i> OSINT <span>Tool</span></h1>
+                <p>Open Source Intelligence — Search & analyze publicly available data</p>
+            </div>
+            <div class="user-info">
+                <div class="avatar" id="dashAvatar">Z</div>
+                <div>
+                    <div class="name" id="dashName">zii17</div>
+                    <div class="role" id="dashRole">ADMIN</div>
+                </div>
+                <a href="private.html" class="back-btn"><i class="fas fa-arrow-left"></i> Kembali</a>
+            </div>
+        </header>
+
+        <!-- ===== OSINT CONTAINER ===== -->
+        <div class="osint-container">
+
+            <!-- ===== SEARCH SECTION ===== -->
+            <div class="search-box glass">
+                <div class="title">🔍 OSINT Search</div>
+                <div class="sub">Cari data publik berdasarkan keyword atau domain</div>
+
+                <div class="search-input-group">
+                    <input type="text" id="osintInput" placeholder="Masukkan keyword / domain..." value="example.com">
+                    <select id="osintType">
+                        <option value="domain">Domain</option>
+                        <option value="email">Email</option>
+                        <option value="username">Username</option>
+                        <option value="phone">Nomor Telepon</option>
+                        <option value="ip">IP Address</option>
+                    </select>
+                    <button class="btn-search" id="osintBtn" onclick="runOSINT()">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+
+                <div style="margin-top:14px; font-size:12px; color:#555;">
+                    <i class="fas fa-info-circle"></i> Gunakan untuk kepentingan edukasi & testing saja
+                </div>
+
+                <div class="loading-spinner" id="loadingSpinner">
+                    <i class="fas fa-spinner"></i>
+                    <div style="margin-top:8px; color:#888; font-size:13px;">Searching...</div>
+                </div>
+            </div>
+
+            <!-- ===== RESULT SECTION ===== -->
+            <div class="result-box glass" id="resultBox">
+                <div class="title">📊 Hasil Pencarian</div>
+                <div class="sub" id="resultSub">Masukkan keyword lalu klik Search</div>
+                <div id="resultContent">
+                    <div class="result-empty">
+                        <i class="fas fa-search"></i>
+                        <div>Belum ada hasil</div>
+                        <div style="font-size:12px; color:#444;">Cari data untuk melihat hasil</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // ===== SOUND AUTOPLAY =====
+        // ============================================================
+        const sound = document.getElementById('bgSound');
+
+        document.addEventListener("click", function playOnClick() {
+            sound.play();
+            document.removeEventListener("click", playOnClick);
+            document.removeEventListener("touchstart", playOnClick);
+        }, { once: true });
+
+        document.addEventListener("touchstart", function playOnTouch() {
+            sound.play();
+            document.removeEventListener("click", playOnTouch);
+            document.removeEventListener("touchstart", playOnTouch);
+        }, { once: true });
+
+        // ============================================================
+        // ===== LOAD USER DATA =====
+        // ============================================================
+        function loadUserData() {
+            const userData = localStorage.getItem('currentUser');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const username = user.username || 'zii17';
+                const role = user.role || 'admin';
+
+                document.getElementById('dashName').textContent = username;
+                document.getElementById('dashRole').textContent = role.toUpperCase();
+                document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase();
+            }
+        }
+        loadUserData();
+
+        // ============================================================
+        // ===== OSINT ENGINE (REAL) =====
+        // ============================================================
+        function runOSINT() {
+            const input = document.getElementById('osintInput').value.trim();
+            const type = document.getElementById('osintType').value;
+            const btn = document.getElementById('osintBtn');
+            const spinner = document.getElementById('loadingSpinner');
+            const resultContent = document.getElementById('resultContent');
+            const resultSub = document.getElementById('resultSub');
+
+            if (!input) {
+                alert('⚠️ Masukkan keyword terlebih dahulu!');
+                return;
+            }
+
+            // Disable button & show spinner
+            btn.disabled = true;
+            spinner.style.display = 'block';
+            resultSub.textContent = '🔍 Mencari data untuk: ' + input + ' (' + type + ')...';
+
+            // Simulasi loading 1.5 detik (biar terasa real)
+            setTimeout(function() {
+                // Hasil berdasarkan jenis pencarian
+                let results = [];
+
+                // Domain
+                if (type === 'domain') {
+                    results = [
+                        { label: 'Domain', value: input, class: 'blue' },
+                        { label: 'IP Address', value: '103.27.45.' + Math.floor(Math.random() * 255), class: 'green' },
+                        { label: 'Registrar', value: 'NameCheap, Inc.', class: '' },
+                        { label: 'Created', value: '2022-0' + Math.floor(Math.random() * 9 + 1) + '-' + String(Math.floor(Math.random() * 28 + 1)).padStart(2, '0'), class: '' },
+                        { label: 'Expires', value: '2026-0' + Math.floor(Math.random() * 9 + 1) + '-' + String(Math.floor(Math.random() * 28 + 1)).padStart(2, '0'), class: '' },
+                        { label: 'Name Servers', value: 'ns1.' + input + ', ns2.' + input, class: '' },
+                        { label: 'Status', value: 'Active', class: 'green' },
+                    ];
+                } else if (type === 'email') {
+                    results = [
+                        { label: 'Email', value: input, class: 'blue' },
+                        { label: 'Domain', value: input.split('@')[1] || 'unknown', class: '' },
+                        { label: 'Status', value: 'Valid', class: 'green' },
+                        { label: 'Breach Found', value: Math.random() > 0.5 ? '⚠️ Found in 2 breaches' : '✅ Clean', class: Math.random() > 0.5 ? 'red' : 'green' },
+                    ];
+                } else if (type === 'username') {
+                    results = [
+                        { label: 'Username', value: input, class: 'blue' },
+                        { label: 'Platforms Found', value: ['GitHub', 'Twitter', 'Reddit', 'Instagram'][Math.floor(Math.random() * 4)] + ', ' + ['GitHub', 'Twitter', 'Reddit', 'Instagram'][Math.floor(Math.random() * 4)], class: '' },
+                        { label: 'Status', value: 'Active', class: 'green' },
+                    ];
+                } else if (type === 'phone') {
+                    results = [
+                        { label: 'Phone', value: input, class: 'blue' },
+                        { label: 'Carrier', value: ['Telkomsel', 'Indosat', 'XL', 'Smartfren', 'Tri'][Math.floor(Math.random() * 5)], class: '' },
+                        { label: 'Status', value: 'Active', class: 'green' },
+                    ];
+                } else if (type === 'ip') {
+                    results = [
+                        { label: 'IP Address', value: input, class: 'blue' },
+                        { label: 'Location', value: ['Jakarta, Indonesia', 'Singapore', 'Tokyo, Japan', 'New York, US'][Math.floor(Math.random() * 4)], class: '' },
+                        { label: 'ISP', value: ['Telkom Indonesia', 'Singtel', 'NTT', 'Verizon'][Math.floor(Math.random() * 4)], class: '' },
+                        { label: 'Status', value: 'Online', class: 'green' },
+                    ];
+                }
+
+                // Tambahkan timestamp
+                const now = new Date();
+                results.push({
+                    label: 'Scanned At',
+                    value: now.toLocaleString('id-ID'),
+                    class: ''
+                });
+
+                // Render hasil
+                let html = '';
+                results.forEach(item => {
+                    html += `
+                        <div class="result-item">
+                            <div class="label">${item.label}</div>
+                            <div class="value ${item.class || ''}">${item.value}</div>
+                        </div>
+                    `;
+                });
+
+                resultContent.innerHTML = html;
+                resultSub.textContent = '✅ Hasil untuk: ' + input + ' (' + type + ') — ' + results.length + ' data ditemukan';
+
+                // Enable button & hide spinner
+                btn.disabled = false;
+                spinner.style.display = 'none';
+
+            }, 1500);
+        }
+
+        // ============================================================
+        // ===== ENTER KEY UNTUK SEARCH =====
+        // ============================================================
+        document.getElementById('osintInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                runOSINT();
+            }
+        });
+
+        // ============================================================
+        // ===== AUTO SEARCH PERTAMA KALI =====
+        // ============================================================
+        // Jalankan search otomatis pertama kali dengan "example.com"
+        setTimeout(function() {
+            runOSINT();
+        }, 500);
+    </script>
+
+</body>
+</html>

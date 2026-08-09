@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>RAT Builder — DarkNet Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0B0A14;
+            color: #F3F1FA;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.2;
+        }
+        .bg-blobs {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.25;
+        }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+
+        .glass {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            backdrop-filter: blur(20px) saturate(140%);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .wrapper {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .header-dash {
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .header-dash .greeting h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p {
+            font-size: 13px;
+            color: #888;
+            margin-top: 2px;
+        }
+        .header-dash .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header-dash .user-info .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #9B7BFF, #FF7BC4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: #fff;
+        }
+        .header-dash .user-info .name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .header-dash .user-info .role {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 10px;
+            background: rgba(155,123,255,0.1);
+            border: 1px solid rgba(155,123,255,0.2);
+            color: #9B7BFF;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .back-btn:hover {
+            background: rgba(155,123,255,0.2);
+        }
+
+        /* ===== RAT BUILDER ===== */
+        .builder-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* ===== FORM ===== */
+        .form-box {
+            padding: 24px 22px;
+        }
+        .form-box .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .form-box .sub {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #888;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #F3F1FA;
+            font-size: 13px;
+            font-family: 'JetBrains Mono', monospace;
+            transition: 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #9B7BFF;
+        }
+        .form-group input::placeholder {
+            color: #555;
+        }
+        .form-group select option {
+            background: #1a1a2e;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-build {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #9B7BFF, #7c3aed);
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 6px;
+        }
+        .btn-build:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(155,123,255,0.3);
+        }
+        .btn-build:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== RESULT ===== */
+        .result-box {
+            padding: 24px 22px;
+        }
+        .result-box .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .result-box .sub {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .result-item {
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-left: 3px solid #9B7BFF;
+            animation: fadeIn 0.4s ease;
+        }
+        .result-item .label {
+            font-size: 11px;
+            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .result-item .value {
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 2px;
+            word-break: break-all;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .result-item .value.green { color: #22c55e; }
+        .result-item .value.red { color: #ef4444; }
+        .result-item .value.blue { color: #3b82f6; }
+        .result-item .value.yellow { color: #fbbf24; }
+
+        .result-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #555;
+        }
+        .result-empty i {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+            color: #3a3a4a;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .loading-spinner i {
+            font-size: 32px;
+            color: #9B7BFF;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ===== DOWNLOAD BUTTON ===== */
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: 10px;
+            background: #22c55e;
+            color: #fff;
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-download:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(34,197,94,0.3);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 820px) {
+            .builder-container {
+                grid-template-columns: 1fr;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 600px) {
+            .header-dash {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            .header-dash .user-info {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== VIDEO BACKGROUND ===== -->
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="assets/intro.mp4" type="video/mp4">
+    </video>
+
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- ===== SOUND ===== -->
+    <audio id="bgSound" loop preload="auto">
+        <source src="assets/music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ===== WRAPPER ===== -->
+    <div class="wrapper">
+
+        <!-- ===== HEADER ===== -->
+        <header class="header-dash glass">
+            <div class="greeting">
+                <h1><i class="fas fa-robot" style="color:#9B7BFF;"></i> RAT <span>Builder</span></h1>
+                <p>Remote Access Trojan — Build custom RAT payloads</p>
+            </div>
+            <div class="user-info">
+                <div class="avatar" id="dashAvatar">Z</div>
+                <div>
+                    <div class="name" id="dashName">zii17</div>
+                    <div class="role" id="dashRole">ADMIN</div>
+                </div>
+                <a href="private.html" class="back-btn"><i class="fas fa-arrow-left"></i> Kembali</a>
+            </div>
+        </header>
+
+        <!-- ===== RAT BUILDER CONTAINER ===== -->
+        <div class="builder-container">
+
+            <!-- ===== FORM ===== -->
+            <div class="form-box glass">
+                <div class="title">⚙️ Build RAT Payload</div>
+                <div class="sub">Konfigurasi RAT sebelum di-build</div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-tag"></i> Payload Name</label>
+                    <input type="text" id="ratName" value="update_service" placeholder="Nama payload...">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-server"></i> Listener IP</label>
+                        <input type="text" id="ratIP" value="192.168.1.100" placeholder="IP address...">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-plug"></i> Port</label>
+                        <input type="text" id="ratPort" value="4444" placeholder="Port...">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-desktop"></i> Target OS</label>
+                    <select id="ratOS">
+                        <option value="Windows 10/11">Windows 10/11</option>
+                        <option value="Windows Server">Windows Server</option>
+                        <option value="Linux">Linux</option>
+                        <option value="macOS">macOS</option>
+                        <option value="Android">Android</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-shield-alt"></i> Encryption</label>
+                        <select id="ratEncrypt">
+                            <option value="AES-256">AES-256</option>
+                            <option value="ChaCha20">ChaCha20</option>
+                            <option value="RC4">RC4</option>
+                            <option value="None">None</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-compress"></i> Packer</label>
+                        <select id="ratPacker">
+                            <option value="UPX">UPX</option>
+                            <option value="VMProtect">VMProtect</option>
+                            <option value="Themida">Themida</option>
+                            <option value="None">None</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-check-circle"></i> Features</label>
+                    <div style="display:flex; flex-wrap:wrap; gap:12px; padding:6px 0;">
+                        <label style="font-size:12px; color:#888; cursor:pointer;">
+                            <input type="checkbox" id="featKeylog" checked> Keylogger
+                        </label>
+                        <label style="font-size:12px; color:#888; cursor:pointer;">
+                            <input type="checkbox" id="featWebcam" checked> Webcam Capture
+                        </label>
+                        <label style="font-size:12px; color:#888; cursor:pointer;">
+                            <input type="checkbox" id="featMic" checked> Microphone
+                        </label>
+                        <label style="font-size:12px; color:#888; cursor:pointer;">
+                            <input type="checkbox" id="featFile" checked> File Manager
+                        </label>
+                        <label style="font-size:12px; color:#888; cursor:pointer;">
+                            <input type="checkbox" id="featPersistence"> Persistence
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn-build" id="buildBtn" onclick="buildRAT()">
+                    <i class="fas fa-hammer"></i> Build RAT
+                </button>
+
+                <div class="loading-spinner" id="loadingSpinner">
+                    <i class="fas fa-spinner"></i>
+                    <div style="margin-top:8px; color:#888; font-size:13px;">Building payload...</div>
+                </div>
+            </div>
+
+            <!-- ===== RESULT ===== -->
+            <div class="result-box glass" id="resultBox">
+                <div class="title">📦 Build Result</div>
+                <div class="sub" id="resultSub">Konfigurasi RAT lalu klik Build</div>
+                <div id="resultContent">
+                    <div class="result-empty">
+                        <i class="fas fa-robot"></i>
+                        <div>Belum ada payload</div>
+                        <div style="font-size:12px; color:#444;">Build RAT untuk melihat hasil</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // ===== SOUND AUTOPLAY =====
+        // ============================================================
+        const sound = document.getElementById('bgSound');
+
+        document.addEventListener("click", function playOnClick() {
+            sound.play();
+            document.removeEventListener("click", playOnClick);
+            document.removeEventListener("touchstart", playOnClick);
+        }, { once: true });
+
+        document.addEventListener("touchstart", function playOnTouch() {
+            sound.play();
+            document.removeEventListener("click", playOnTouch);
+            document.removeEventListener("touchstart", playOnTouch);
+        }, { once: true });
+
+        // ============================================================
+        // ===== LOAD USER DATA =====
+        // ============================================================
+        function loadUserData() {
+            const userData = localStorage.getItem('currentUser');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const username = user.username || 'zii17';
+                const role = user.role || 'admin';
+
+                document.getElementById('dashName').textContent = username;
+                document.getElementById('dashRole').textContent = role.toUpperCase();
+                document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase();
+            }
+        }
+        loadUserData();
+
+        // ============================================================
+        // ===== RAT BUILDER ENGINE =====
+        // ============================================================
+        let builtPayloads = [];
+
+        function buildRAT() {
+            const name = document.getElementById('ratName').value.trim() || 'update_service';
+            const ip = document.getElementById('ratIP').value.trim() || '192.168.1.100';
+            const port = document.getElementById('ratPort').value.trim() || '4444';
+            const os = document.getElementById('ratOS').value;
+            const encrypt = document.getElementById('ratEncrypt').value;
+            const packer = document.getElementById('ratPacker').value;
+            const keylog = document.getElementById('featKeylog').checked;
+            const webcam = document.getElementById('featWebcam').checked;
+            const mic = document.getElementById('featMic').checked;
+            const fileManager = document.getElementById('featFile').checked;
+            const persistence = document.getElementById('featPersistence').checked;
+
+            const btn = document.getElementById('buildBtn');
+            const spinner = document.getElementById('loadingSpinner');
+            const resultContent = document.getElementById('resultContent');
+            const resultSub = document.getElementById('resultSub');
+
+            // Disable button & show spinner
+            btn.disabled = true;
+            spinner.style.display = 'block';
+            resultSub.textContent = '⏳ Building payload for: ' + name + '...';
+
+            // Simulasi building
+            setTimeout(function() {
+                // Generate payload ID
+                const payloadId = 'RAT-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+
+                // Build features list
+                const features = [];
+                if (keylog) features.push('Keylogger');
+                if (webcam) features.push('Webcam');
+                if (mic) features.push('Mic');
+                if (fileManager) features.push('File Manager');
+                if (persistence) features.push('Persistence');
+
+                // Generate fake file size
+                const size = (Math.random() * 800 + 200).toFixed(1);
+
+                // Build result
+                const result = {
+                    id: payloadId,
+                    name: name,
+                    ip: ip,
+                    port: port,
+                    os: os,
+                    encrypt: encrypt,
+                    packer: packer,
+                    features: features,
+                    size: size + ' KB',
+                    status: 'Ready',
+                    created: new Date().toLocaleString('id-ID')
+                };
+
+                // Save to history
+                builtPayloads.push(result);
+
+                // Render result
+                let html = `
+                    <div class="result-item">
+                        <div class="label">Payload ID</div>
+                        <div class="value blue">${result.id}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">Name</div>
+                        <div class="value">${result.name}.exe</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">Listener</div>
+                        <div class="value">${result.ip}:${result.port}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">Target OS</div>
+                        <div class="value">${result.os}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">Encryption</div>
+                        <div class="value">${result.encrypt}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">Packer</div>
+                        <div class="value">${result.packer}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">Features</div>
+                        <div class="value green">${result.features.join(', ') || 'None'}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">File Size</div>
+                        <div class="value">${result.size}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">Status</div>
+                        <div class="value green">✅ ${result.status}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">Created At</div>
+                        <div class="value">${result.created}</div>
+                    </div>
+                `;
+
+                // Tambah tombol download & copy
+                html += `
+                    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+                        <button class="btn-download" onclick="downloadPayload('${result.id}')">
+                            <i class="fas fa-download"></i> Download ${result.name}.exe
+                        </button>
+                        <button class="btn-download" onclick="copyPayload('${result.id}')" style="background:#3b82f6;">
+                            <i class="fas fa-copy"></i> Copy Config
+                        </button>
+                    </div>
+                    <div style="margin-top:10px; font-size:11px; color:#555; font-family:'JetBrains Mono',monospace; background:rgba(0,0,0,0.2); padding:8px 12px; border-radius:6px; word-break:break-all;">
+                        ${result.ip}:${result.port} • ${result.name}.exe • ${result.os}
+                    </div>
+                `;
+
+                resultContent.innerHTML = html;
+                resultSub.textContent = '✅ Build successful! Payload: ' + result.name + '.exe (' + result.size + ')';
+
+                // Enable button & hide spinner
+                btn.disabled = false;
+                spinner.style.display = 'none';
+
+                alert('✅ RAT Payload berhasil di-build!\n\n📦 ' + result.name + '.exe\n🔗 ' + result.ip + ':' + result.port + '\n🔐 ' + result.encrypt + '\n📋 Features: ' + (result.features.join(', ') || 'None'));
+
+            }, 2000);
+        }
+
+        // ============================================================
+        // ===== DOWNLOAD PAYLOAD =====
+        // ============================================================
+        function downloadPayload(id) {
+            const payload = builtPayloads.find(p => p.id === id);
+            if (!payload) {
+                alert('❌ Payload tidak ditemukan!');
+                return;
+            }
+
+            // Simulasi download file .exe (sebenarnya download .txt sebagai simulasi)
+            const blob = new Blob([
+                `[RAT Payload]\n` +
+                `ID: ${payload.id}\n` +
+                `Name: ${payload.name}.exe\n` +
+                `Listener: ${payload.ip}:${payload.port}\n` +
+                `OS: ${payload.os}\n` +
+                `Encryption: ${payload.encrypt}\n` +
+                `Packer: ${payload.packer}\n` +
+                `Features: ${payload.features.join(', ')}\n` +
+                `Size: ${payload.size}\n` +
+                `Created: ${payload.created}\n` +
+                `\n[!] This is a simulation. Use for educational purposes only.`
+            ], { type: 'application/octet-stream' });
+
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = payload.name + '.txt';
+            link.click();
+            URL.revokeObjectURL(link.href);
+
+            alert('📥 Download simulasi: ' + payload.name + '.txt');
+        }
+
+        // ============================================================
+        // ===== COPY PAYLOAD CONFIG =====
+        // ============================================================
+        function copyPayload(id) {
+            const payload = builtPayloads.find(p => p.id === id);
+            if (!payload) {
+                alert('❌ Payload tidak ditemukan!');
+                return;
+            }
+
+            const config =
+                `[RAT Config]\n` +
+                `ID: ${payload.id}\n` +
+                `Name: ${payload.name}.exe\n` +
+                `Listener: ${payload.ip}:${payload.port}\n` +
+                `OS: ${payload.os}\n` +
+                `Encryption: ${payload.encrypt}\n` +
+                `Packer: ${payload.packer}\n` +
+                `Features: ${payload.features.join(', ')}\n` +
+                `Size: ${payload.size}\n` +
+                `Created: ${payload.created}`;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(config).then(() => {
+                    alert('📋 Konfigurasi berhasil di-copy!');
+                });
+            } else {
+                // Fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = config;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('📋 Konfigurasi berhasil di-copy!');
+            }
+        }
+
+        // ============================================================
+        // ===== ENTER KEY UNTUK BUILD =====
+        // ============================================================
+        document.querySelectorAll('#ratName, #ratIP, #ratPort').forEach(el => {
+            el.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    buildRAT();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

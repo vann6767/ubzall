@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support — DarkNet Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0B0A14; color: #F3F1FA; font-family: 'Inter', sans-serif; min-height: 100vh; padding: 20px; }
+        .bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.2; }
+        .bg-blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.25; }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+        .glass { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; backdrop-filter: blur(20px) saturate(140%); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        .wrapper { max-width: 800px; margin: 0 auto; }
+        .header-dash { padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .header-dash .greeting h1 { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p { font-size: 13px; color: #888; margin-top: 2px; }
+        .header-dash .user-info { display: flex; align-items: center; gap: 14px; }
+        .header-dash .user-info .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #9B7BFF, #FF7BC4); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; }
+        .header-dash .user-info .name { font-weight: 600; font-size: 14px; }
+        .header-dash .user-info .role { font-size: 11px; color: #888; }
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 10px; background: rgba(155,123,255,0.1); border: 1px solid rgba(155,123,255,0.2); color: #9B7BFF; text-decoration: none; font-size: 13px; font-weight: 500; transition: 0.3s; cursor: pointer; }
+        .back-btn:hover { background: rgba(155,123,255,0.2); }
+
+        .support-box { padding: 30px; text-align: center; max-width: 600px; margin: 0 auto; }
+        .support-box .big-icon { font-size: 64px; color: #9B7BFF; display: block; margin-bottom: 16px; }
+        .support-box h2 { font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 700; }
+        .support-box p { color: #888; font-size: 14px; margin-top: 6px; }
+        .support-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+        .support-card { background: rgba(255,255,255,0.03); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; cursor: pointer; }
+        .support-card:hover { background: rgba(255,255,255,0.06); transform: translateY(-4px); }
+        .support-card .icon { font-size: 28px; color: #9B7BFF; display: block; margin-bottom: 8px; }
+        .support-card .title { font-weight: 600; font-size: 14px; }
+        .support-card .desc { font-size: 12px; color: #666; }
+        .support-card .badge-support { font-size: 9px; padding: 2px 10px; border-radius: 30px; background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.2); }
+        @media (max-width: 600px) { .support-grid { grid-template-columns: 1fr; } .header-dash { flex-direction: column; align-items: stretch; text-align: center; } .header-dash .user-info { justify-content: center; } }
+    </style>
+</head>
+<body>
+    <video class="bg-video" autoplay muted loop playsinline><source src="assets/intro.mp4" type="video/mp4"></video>
+    <div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+    <audio id="bgSound" loop preload="auto"><source src="assets/music.mp3" type="audio/mpeg"></audio>
+
+    <div class="wrapper">
+        <header class="header-dash glass">
+            <div class="greeting"><h1><i class="fas fa-life-ring" style="color:#9B7BFF;"></i> Support <span>Center</span></h1><p>Hubungi tim support</p></div>
+            <div class="user-info"><div class="avatar" id="dashAvatar">Z</div><div><div class="name" id="dashName">zii17</div><div class="role" id="dashRole">ADMIN</div></div><a href="private.html" class="back-btn"><i class="fas fa-arrow-left"></i> Kembali</a></div>
+        </header>
+
+        <div class="support-box glass">
+            <span class="big-icon"><i class="fas fa-headset"></i></span>
+            <h2>💬 Support Center</h2>
+            <p>Kami siap membantu 24/7. Pilih metode di bawah ini.</p>
+
+            <div class="support-grid">
+                <div class="support-card" onclick="alert('📧 Email: support@darknethub.com')">
+                    <span class="icon"><i class="fas fa-envelope"></i></span>
+                    <div class="title">Email</div>
+                    <div class="desc">support@darknethub.com</div>
+                    <span class="badge-support">🟢 Online</span>
+                </div>
+                <div class="support-card" onclick="alert('💬 Live chat dibuka!')">
+                    <span class="icon"><i class="fas fa-comment-dots"></i></span>
+                    <div class="title">Live Chat</div>
+                    <div class="desc">Respons cepat</div>
+                    <span class="badge-support">🟢 Online</span>
+                </div>
+                <div class="support-card" onclick="alert('📞 Call us: +62 812-3456-7890')">
+                    <span class="icon"><i class="fas fa-phone"></i></span>
+                    <div class="title">Telepon</div>
+                    <div class="desc">+62 812-3456-7890</div>
+                    <span class="badge-support" style="background:rgba(251,191,36,0.15);color:#fbbf24;border-color:rgba(251,191,36,0.2);">🟡 Available</span>
+                </div>
+                <div class="support-card" onclick="alert('📝 Tiket support dibuat!')">
+                    <span class="icon"><i class="fas fa-ticket-alt"></i></span>
+                    <div class="title">Tiket Support</div>
+                    <div class="desc">Buat tiket baru</div>
+                    <span class="badge-support" style="background:rgba(155,123,255,0.15);color:#9B7BFF;border-color:rgba(155,123,255,0.2);">🔵 Buat</span>
+                </div>
+            </div>
+
+            <div style="margin-top:20px; padding:16px; background:rgba(255,255,255,0.02); border-radius:10px; border:1px solid rgba(255,255,255,0.04);">
+                <div style="font-size:12px; color:#666;">📋 Waktu respon rata-rata: <strong style="color:#F3F1FA;">&lt; 15 menit</strong></div>
+                <div style="font-size:12px; color:#666; margin-top:4px;">📊 Tiket terselesaikan: <strong style="color:#22c55e;">98%</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sound = document.getElementById('bgSound');
+        document.addEventListener("click", function playOnClick() { sound.play(); document.removeEventListener("click", playOnClick); document.removeEventListener("touchstart", playOnClick); }, { once: true });
+        document.addEventListener("touchstart", function playOnTouch() { sound.play(); document.removeEventListener("click", playOnTouch); document.removeEventListener("touchstart", playOnTouch); }, { once: true });
+
+        function loadUserData() { const userData = localStorage.getItem('currentUser'); if (userData) { const user = JSON.parse(userData); const username = user.username || 'zii17'; const role = user.role || 'admin'; document.getElementById('dashName').textContent = username; document.getElementById('dashRole').textContent = role.toUpperCase(); document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase(); } }
+        loadUserData();
+    </script>
+</body>
+</html>

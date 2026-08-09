@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Updates — DarkNet Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0B0A14; color: #F3F1FA; font-family: 'Inter', sans-serif; min-height: 100vh; padding: 20px; }
+        .bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.2; }
+        .bg-blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.25; }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+        .glass { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; backdrop-filter: blur(20px) saturate(140%); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        .wrapper { max-width: 800px; margin: 0 auto; }
+        .header-dash { padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .header-dash .greeting h1 { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p { font-size: 13px; color: #888; margin-top: 2px; }
+        .header-dash .user-info { display: flex; align-items: center; gap: 14px; }
+        .header-dash .user-info .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #9B7BFF, #FF7BC4); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; }
+        .header-dash .user-info .name { font-weight: 600; font-size: 14px; }
+        .header-dash .user-info .role { font-size: 11px; color: #888; }
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 10px; background: rgba(155,123,255,0.1); border: 1px solid rgba(155,123,255,0.2); color: #9B7BFF; text-decoration: none; font-size: 13px; font-weight: 500; transition: 0.3s; cursor: pointer; }
+        .back-btn:hover { background: rgba(155,123,255,0.2); }
+
+        .updates-box { padding: 30px; max-width: 600px; margin: 0 auto; }
+        .updates-box .title { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 600; margin-bottom: 4px; text-align: center; }
+        .updates-box .sub { font-size: 13px; color: #888; margin-bottom: 16px; text-align: center; }
+        .update-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04); flex-wrap: wrap; gap: 8px; }
+        .update-item .info .name { font-weight: 600; font-size: 14px; }
+        .update-item .info .version { font-size: 12px; color: #666; font-family: 'JetBrains Mono', monospace; }
+        .update-item .info .status { font-size: 11px; }
+        .update-item .info .status.installed { color: #22c55e; }
+        .update-item .info .status.pending { color: #fbbf24; }
+        .btn-update { padding: 6px 18px; border-radius: 6px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-update.install { background: #9B7BFF; color: #fff; }
+        .btn-update.install:hover { transform: scale(1.05); }
+        .btn-update.installed { background: rgba(34,197,94,0.15); color: #22c55e; cursor: default; }
+        .btn-check-updates { width: 100%; padding: 14px; border-radius: 10px; background: linear-gradient(135deg, #9B7BFF, #7c3aed); color: #fff; border: none; font-weight: 700; font-size: 16px; cursor: pointer; transition: 0.3s; margin-top: 16px; }
+        .btn-check-updates:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(155,123,255,0.3); }
+        @media (max-width: 600px) { .header-dash { flex-direction: column; align-items: stretch; text-align: center; } .header-dash .user-info { justify-content: center; } .update-item { flex-direction: column; align-items: stretch; text-align: center; } }
+    </style>
+</head>
+<body>
+    <video class="bg-video" autoplay muted loop playsinline><source src="assets/intro.mp4" type="video/mp4"></video>
+    <div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+    <audio id="bgSound" loop preload="auto"><source src="assets/music.mp3" type="audio/mpeg"></audio>
+
+    <div class="wrapper">
+        <header class="header-dash glass">
+            <div class="greeting"><h1><i class="fas fa-sync-alt" style="color:#9B7BFF;"></i> Updates</h1><p>Kelola update sistem</p></div>
+            <div class="user-info"><div class="avatar" id="dashAvatar">Z</div><div><div class="name" id="dashName">zii17</div><div class="role" id="dashRole">ADMIN</div></div><a href="private.html" class="back-btn"><i class="fas fa-arrow-left"></i> Kembali</a></div>
+        </header>
+
+        <div class="updates-box glass">
+            <div class="title">🔄 Update Manager</div>
+            <div class="sub">Status update terbaru</div>
+
+            <div id="updateList">
+                <div class="update-item"><div class="info"><div class="name">DarkNet Core</div><div class="version">v2.4.1 → v2.5.0</div><div class="status pending">⏳ Pending</div></div><button class="btn-update install" onclick="installUpdate('DarkNet Core')"><i class="fas fa-download"></i> Install</button></div>
+                <div class="update-item"><div class="info"><div class="name">Security Patch</div><div class="version">v1.2.0 → v1.3.0</div><div class="status pending">⏳ Pending</div></div><button class="btn-update install" onclick="installUpdate('Security Patch')"><i class="fas fa-download"></i> Install</button></div>
+                <div class="update-item"><div class="info"><div class="name">UI Framework</div><div class="version">v3.0.0</div><div class="status installed">✅ Installed</div></div><button class="btn-update installed" disabled><i class="fas fa-check"></i> Installed</button></div>
+                <div class="update-item"><div class="info"><div class="name">Database Driver</div><div class="version">v1.0.0</div><div class="status installed">✅ Installed</div></div><button class="btn-update installed" disabled><i class="fas fa-check"></i> Installed</button></div>
+            </div>
+
+            <button class="btn-check-updates" onclick="checkUpdates()"><i class="fas fa-sync-alt"></i> Check for Updates</button>
+
+            <div style="margin-top:14px; padding:12px; background:rgba(0,0,0,0.2); border-radius:10px; font-size:12px; color:#555; text-align:center;">
+                <i class="fas fa-info-circle"></i> Sistem terakhir diperiksa: <span id="lastCheck">Belum pernah</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sound = document.getElementById('bgSound');
+        document.addEventListener("click", function playOnClick() { sound.play(); document.removeEventListener("click", playOnClick); document.removeEventListener("touchstart", playOnClick); }, { once: true });
+        document.addEventListener("touchstart", function playOnTouch() { sound.play(); document.removeEventListener("click", playOnTouch); document.removeEventListener("touchstart", playOnTouch); }, { once: true });
+
+        function loadUserData() { const userData = localStorage.getItem('currentUser'); if (userData) { const user = JSON.parse(userData); const username = user.username || 'zii17'; const role = user.role || 'admin'; document.getElementById('dashName').textContent = username; document.getElementById('dashRole').textContent = role.toUpperCase(); document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase(); } }
+        loadUserData();
+
+        function installUpdate(name) {
+            alert('✅ ' + name + ' berhasil di-install!');
+            // Update status
+            const items = document.querySelectorAll('.update-item');
+            items.forEach(item => {
+                const itemName = item.querySelector('.name').textContent;
+                if (itemName === name) {
+                    item.querySelector('.status').textContent = '✅ Installed';
+                    item.querySelector('.status').className = 'status installed';
+                    const btn = item.querySelector('.btn-update');
+                    btn.textContent = '✅ Installed';
+                    btn.className = 'btn-update installed';
+                    btn.disabled = true;
+                }
+            });
+        }
+
+        function checkUpdates() {
+            const lastCheck = document.getElementById('lastCheck');
+            lastCheck.textContent = new Date().toLocaleString('id-ID');
+
+            // Simulasi pengecekan update
+            const loading = document.querySelector('.btn-check-updates');
+            loading.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+            loading.disabled = true;
+
+            setTimeout(() => {
+                loading.innerHTML = '<i class="fas fa-sync-alt"></i> Check for Updates';
+                loading.disabled = false;
+                alert('✅ Sistem sudah terupdate! Tidak ada update baru.');
+            }, 2000);
+        }
+
+        // Load last check time from localStorage
+        const savedCheck = localStorage.getItem('darknet_last_check');
+        if (savedCheck) document.getElementById('lastCheck').textContent = savedCheck;
+
+        // Save last check when checking
+        const origCheck = checkUpdates;
+        checkUpdates = function() {
+            const lastCheck = document.getElementById('lastCheck');
+            const now = new Date().toLocaleString('id-ID');
+            lastCheck.textContent = now;
+            localStorage.setItem('darknet_last_check', now);
+            origCheck();
+        };
+    </script>
+</body>
+</html>

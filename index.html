@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectByAll</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            transition: filter 0.8s ease;
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: -1;
+            transition: background 0.8s ease;
+        }
+        .center {
+            position: absolute;
+            left: 50%;
+            bottom: 60px;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            background: rgba(0, 0, 0, .25);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: 25px;
+            padding: 25px;
+            color: white;
+            transition: all 0.8s ease;
+        }
+        h1 {
+            font-size: 35px;
+        }
+        p {
+            margin-top: 10px;
+        }
+        .progress {
+            width: 100%;
+            height: 6px;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, .2);
+            border-radius: 50px;
+            overflow: hidden;
+        }
+        .bar {
+            width: 0%;
+            height: 100%;
+            background: white;
+            box-shadow: 0 0 10px white;
+        }
+        #persen {
+            margin-top: 10px;
+            font-size: 18px;
+        }
+        #loginPage {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(8px);
+            animation: fadeInLogin 0.8s ease;
+        }
+        @keyframes fadeInLogin {
+            0% {
+                opacity: 0;
+                backdrop-filter: blur(0px);
+            }
+            100% {
+                opacity: 1;
+                backdrop-filter: blur(8px);
+            }
+        }
+        .login-box {
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            padding: 35px 28px;
+            width: 90%;
+            max-width: 380px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .login-box::-webkit-scrollbar {
+            width: 4px;
+        }
+        .login-box::-webkit-scrollbar-thumb {
+            background: #7c3aed;
+            border-radius: 10px;
+        }
+
+        /* ===== ANIMASI KETIKAN ===== */
+        #typingTitle {
+            font-size: 24px;
+            font-weight: 700;
+            min-height: 60px;
+            background: linear-gradient(135deg, #ffffff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+        #typingTitle .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 28px;
+            background: #a78bfa;
+            margin-left: 2px;
+            animation: blink 0.7s step-end infinite;
+            vertical-align: text-bottom;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .login-box .sub {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        .password-wrapper input {
+            width: 100%;
+            padding: 13px 45px 13px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.06);
+            color: white;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+        .password-wrapper input:focus {
+            border-color: #7c3aed;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.2);
+        }
+        .password-wrapper input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .password-wrapper .toggle-password {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            transition: 0.3s;
+        }
+        .password-wrapper .toggle-password:hover {
+            color: white;
+        }
+        .login-box input[type="text"],
+        .login-box input[type="password"] {
+            width: 100%;
+            padding: 13px 16px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.06);
+            color: white;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+        .login-box input:focus {
+            border-color: #7c3aed;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.2);
+        }
+        .login-box input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .login-box .btn-login {
+            width: 100%;
+            padding: 13px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 5px;
+        }
+        .login-box .btn-login:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.3);
+        }
+        .login-box .divider {
+            display: flex;
+            align-items: center;
+            margin: 18px 0;
+        }
+        .login-box .divider hr {
+            flex: 1;
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .login-box .divider span {
+            padding: 0 14px;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 12px;
+        }
+        .login-box .daftar {
+            margin-top: 16px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .login-box .daftar a {
+            color: #a78bfa;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .login-box .daftar a:hover {
+            text-decoration: underline;
+        }
+        .notif {
+            padding: 10px 16px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: none;
+        }
+        .notif.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid #22c55e;
+            color: #22c55e;
+        }
+        .notif.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+        }
+        .vvip-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #1a1a2e;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+        .admin-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 25px 18px;
+            }
+            #typingTitle {
+                font-size: 18px;
+                min-height: 50px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <video id="bgVideo" autoplay muted loop playsinline>
+        <source src="assets/intro.mp4" type="video/mp4">
+    </video>
+
+    <!-- ===== AUDIO DENGAN LOOP ===== -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="assets/music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="overlay"></div>
+
+    <!-- ===== LOADING ===== -->
+    <div class="center" id="loadingBox">
+        <h1>ProjectByAll</h1>
+        <p>Loading...</p>
+        <div class="progress">
+            <div class="bar" id="bar"></div>
+        </div>
+        <div id="persen">0%</div>
+    </div>
+
+    <!-- ===== LOGIN PAGE ===== -->
+    <div id="loginPage">
+        <div class="login-box">
+            <!-- ===== TITLE DENGAN ANIMASI KETIKAN ===== -->
+            <div id="typingTitle">
+                <span id="typedText"></span><span class="cursor"></span>
+            </div>
+
+            <p class="sub">Masuk untuk melanjutkan</p>
+            <div id="notif" class="notif"></div>
+
+            <!-- ===== LOGIN FORM ===== -->
+            <div id="loginForm">
+                <input type="text" id="username" placeholder="Username atau Email" value="zii17">
+                <div class="password-wrapper">
+                    <input type="password" id="password" placeholder="Password" value="2013">
+                    <button class="toggle-password" onclick="togglePassword()" type="button">👁️</button>
+                </div>
+                <div class="forgot" style="text-align:right;margin-bottom:12px;">
+                    <a href="#" onclick="alert('📧 Link reset password dikirim ke email Anda!')" style="color:#a78bfa;font-size:13px;text-decoration:none;">Lupa password?</a>
+                </div>
+                <button class="btn-login" onclick="login()">Masuk</button>
+            </div>
+
+            <div class="divider">
+                <hr><span>atau</span>
+                <hr>
+            </div>
+
+            <div class="daftar" id="switchText">
+                Belum punya akun? <a href="#" onclick="alert('📝 Hubungi admin untuk pendaftaran!')">Daftar</a>
+            </div>
+
+            <div id="vvipBadge" style="display:none;">
+                <span class="vvip-badge">💎 VVIP PREMIUM</span>
+            </div>
+            <div id="adminBadge" style="display:none;">
+                <span class="admin-badge">🛠️ ADMIN</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // ===== ANIMASI KETIKAN =====
+        // ============================================================
+        const text = "WELCOME TO PORTOFOLIO WEBSITE BY ALL";
+        const typedText = document.getElementById('typedText');
+        let index = 0;
+        let isDeleting = false;
+
+        function typeEffect() {
+            if (!isDeleting) {
+                // Ngetik maju
+                typedText.textContent = text.substring(0, index);
+                index++;
+
+                if (index > text.length) {
+                    isDeleting = true;
+                    setTimeout(typeEffect, 3000); // Jeda sebelum hapus
+                    return;
+                }
+                setTimeout(typeEffect, 80); // Kecepatan ngetik
+            } else {
+                // Hapus mundur
+                typedText.textContent = text.substring(0, index);
+                index--;
+
+                if (index < 0) {
+                    isDeleting = false;
+                    index = 0;
+                    setTimeout(typeEffect, 500);
+                    return;
+                }
+                setTimeout(typeEffect, 40); // Kecepatan hapus
+            }
+        }
+
+        // Mulai animasi saat login page muncul
+        let typingStarted = false;
+
+        function startTyping() {
+            if (!typingStarted) {
+                typingStarted = true;
+                typeEffect();
+            }
+        }
+
+        // ============================================================
+        // ===== MUSIK MULAI PAS SENTUHAN + LOOPING =====
+        // ============================================================
+        const music = document.getElementById("bgMusic");
+
+        document.addEventListener("click", function playOnClick() {
+            music.play();
+            document.removeEventListener("click", playOnClick);
+            document.removeEventListener("touchstart", playOnClick);
+        }, { once: true });
+
+        document.addEventListener("touchstart", function playOnTouch() {
+            music.play();
+            document.removeEventListener("click", playOnTouch);
+            document.removeEventListener("touchstart", playOnTouch);
+        }, { once: true });
+
+        // ============================================================
+        // ===== PROGRESS BAR =====
+        // ============================================================
+        let persen = 0;
+        let bar = document.getElementById("bar");
+        let textPersen = document.getElementById("persen");
+
+        let timer = setInterval(function() {
+            persen++;
+            bar.style.width = persen + "%";
+            textPersen.innerHTML = persen + "%";
+
+            if (persen >= 100) {
+                clearInterval(timer);
+                document.getElementById('loadingBox').style.transition = 'all 0.8s ease';
+                document.getElementById('loadingBox').style.filter = 'blur(20px) opacity(0)';
+
+                setTimeout(function() {
+                    document.getElementById('loginPage').style.display = 'flex';
+                    document.getElementById('loginPage').classList.add('show');
+                    startTyping(); // Mulai animasi ketikan
+                }, 800);
+            }
+        }, 80);
+
+        // ============================================================
+        // ===== TOGGLE PASSWORD =====
+        // ============================================================
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.querySelector('.toggle-password');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = '👁️';
+            }
+        }
+
+        // ============================================================
+        // ===== SHOW NOTIFICATION =====
+        // ============================================================
+        function showNotif(message, type) {
+            const notif = document.getElementById('notif');
+            notif.textContent = message;
+            notif.className = 'notif ' + type;
+            notif.style.display = 'block';
+            setTimeout(() => {
+                notif.style.display = 'none';
+            }, 4000);
+        }
+
+        // ============================================================
+        // ===== LOGIN FUNCTION =====
+        // ============================================================
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!username || !password) {
+                showNotif('⚠️ Harap isi username dan password!', 'error');
+                return;
+            }
+
+            const defaultUsers = [
+                { username: 'zii17', password: '2013', role: 'admin' },
+                { username: 'user', password: '1234', role: 'member' },
+                { username: 'vvip', password: 'vvip123', role: 'vvip' }
+            ];
+
+            const user = defaultUsers.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+
+                const vvipBadge = document.getElementById('vvipBadge');
+                const adminBadge = document.getElementById('adminBadge');
+                if (user.role === 'vvip') {
+                    vvipBadge.style.display = 'block';
+                    adminBadge.style.display = 'none';
+                } else if (user.role === 'admin') {
+                    adminBadge.style.display = 'block';
+                    vvipBadge.style.display = 'none';
+                } else {
+                    vvipBadge.style.display = 'none';
+                    adminBadge.style.display = 'none';
+                }
+
+                showNotif('✅ Login berhasil! Selamat datang ' + user.username + ' (' + user.role.toUpperCase() + ')', 'success');
+
+                setTimeout(function() {
+                    window.location.href = "portofolio.html?role=" + user.role + "&user=" + user.username;
+                }, 1500);
+            } else {
+                showNotif('❌ Username atau password salah!', 'error');
+            }
+        }
+
+        // ============================================================
+        // ===== AUTO FILL LOGIN DARI URL =====
+        // ============================================================
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const user = params.get('user');
+            const role = params.get('role');
+            if (user && role) {
+                document.getElementById('username').value = user;
+                setTimeout(() => {
+                    login();
+                }, 500);
+            }
+        };
+    </script>
+
+</body>
+</html>

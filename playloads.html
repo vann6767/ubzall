@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Payloads — DarkNet Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0B0A14;
+            color: #F3F1FA;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.2;
+        }
+        .bg-blobs {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.25;
+        }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+
+        .glass {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            backdrop-filter: blur(20px) saturate(140%);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .header-dash {
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .header-dash .greeting h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p {
+            font-size: 13px;
+            color: #888;
+            margin-top: 2px;
+        }
+        .header-dash .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header-dash .user-info .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #9B7BFF, #FF7BC4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: #fff;
+        }
+        .header-dash .user-info .name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .header-dash .user-info .role {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 10px;
+            background: rgba(155,123,255,0.1);
+            border: 1px solid rgba(155,123,255,0.2);
+            color: #9B7BFF;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .back-btn:hover {
+            background: rgba(155,123,255,0.2);
+        }
+
+        /* ===== PAYLOADS ===== */
+        .payloads-container {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 20px;
+        }
+
+        /* ===== FORM ===== */
+        .form-box {
+            padding: 24px 22px;
+        }
+        .form-box .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .form-box .sub {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #888;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #F3F1FA;
+            font-size: 13px;
+            font-family: 'JetBrains Mono', monospace;
+            transition: 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #9B7BFF;
+        }
+        .form-group input::placeholder {
+            color: #555;
+        }
+        .form-group select option {
+            background: #1a1a2e;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #9B7BFF, #7c3aed);
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 4px;
+        }
+        .btn-generate:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(155,123,255,0.3);
+        }
+        .btn-generate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== LIST ===== */
+        .list-box {
+            padding: 24px 22px;
+        }
+        .list-box .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .list-box .sub {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .payload-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .payload-list::-webkit-scrollbar { width: 4px; }
+        .payload-list::-webkit-scrollbar-thumb { background: #9B7BFF; border-radius: 10px; }
+
+        .payload-item {
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-left: 3px solid #9B7BFF;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            animation: fadeIn 0.3s ease;
+            transition: 0.3s;
+        }
+        .payload-item:hover {
+            background: rgba(255,255,255,0.06);
+        }
+        .payload-item .info .name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .payload-item .info .detail {
+            font-size: 12px;
+            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .payload-item .actions {
+            display: flex;
+            gap: 6px;
+        }
+        .payload-item .actions button {
+            padding: 4px 12px;
+            border-radius: 6px;
+            border: none;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .payload-item .actions .btn-download-payload {
+            background: #22c55e;
+            color: #fff;
+        }
+        .payload-item .actions .btn-download-payload:hover {
+            transform: scale(1.05);
+        }
+        .payload-item .actions .btn-delete {
+            background: rgba(239,68,68,0.15);
+            color: #ef4444;
+        }
+        .payload-item .actions .btn-delete:hover {
+            background: rgba(239,68,68,0.25);
+        }
+        .payload-item .status-badge {
+            font-size: 9px;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+        .payload-item .status-badge.ready { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .payload-item .status-badge.building { background: rgba(251,191,36,0.15); color: #fbbf24; }
+        .payload-item .status-badge.failed { background: rgba(239,68,68,0.15); color: #ef4444; }
+
+        .payload-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #555;
+        }
+        .payload-empty i {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+            color: #3a3a4a;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 10px;
+        }
+        .loading-spinner i {
+            font-size: 24px;
+            color: #9B7BFF;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 820px) {
+            .payloads-container {
+                grid-template-columns: 1fr;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 600px) {
+            .header-dash {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            .header-dash .user-info {
+                justify-content: center;
+            }
+            .payload-item {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            .payload-item .actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== VIDEO BACKGROUND ===== -->
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="assets/intro.mp4" type="video/mp4">
+    </video>
+
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- ===== SOUND ===== -->
+    <audio id="bgSound" loop preload="auto">
+        <source src="assets/music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ===== WRAPPER ===== -->
+    <div class="wrapper">
+
+        <!-- ===== HEADER ===== -->
+        <header class="header-dash glass">
+            <div class="greeting">
+                <h1><i class="fas fa-code" style="color:#9B7BFF;"></i> Payloads <span>Manager</span></h1>
+                <p>Generate & manage custom payloads</p>
+            </div>
+            <div class="user-info">
+                <div class="avatar" id="dashAvatar">Z</div>
+                <div>
+                    <div class="name" id="dashName">zii17</div>
+                    <div class="role" id="dashRole">ADMIN</div>
+                </div>
+                <a href="private.html" class="back-btn"><i class="fas fa-arrow-left"></i> Kembali</a>
+            </div>
+        </header>
+
+        <!-- ===== PAYLOADS CONTAINER ===== -->
+        <div class="payloads-container">
+
+            <!-- ===== GENERATE FORM ===== -->
+            <div class="form-box glass">
+                <div class="title">⚙️ Generate Payload</div>
+                <div class="sub">Buat payload custom sesuai kebutuhan</div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-tag"></i> Payload Name</label>
+                    <input type="text" id="payloadName" value="update_service" placeholder="Nama payload...">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-code"></i> Type</label>
+                        <select id="payloadType">
+                            <option value="exe">Windows EXE</option>
+                            <option value="dll">Windows DLL</option>
+                            <option value="elf">Linux ELF</option>
+                            <option value="apk">Android APK</option>
+                            <option value="ps1">PowerShell</option>
+                            <option value="js">JavaScript</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-shield-alt"></i> Obfuscation</label>
+                        <select id="payloadObfuscation">
+                            <option value="none">None</option>
+                            <option value="base64">Base64</option>
+                            <option value="xor">XOR</option>
+                            <option value="aes" selected>AES-256</option>
+                            <option value="chacha">ChaCha20</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-compress"></i> Compression</label>
+                        <select id="payloadCompression">
+                            <option value="none">None</option>
+                            <option value="gzip" selected>GZIP</option>
+                            <option value="zlib">ZLIB</option>
+                            <option value="lzma">LZMA</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-flag"></i> Format</label>
+                        <select id="payloadFormat">
+                            <option value="raw">Raw</option>
+                            <option value="base64" selected>Base64</option>
+                            <option value="hex">Hex</option>
+                            <option value="c">C Array</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-server"></i> Listener (opsional)</label>
+                    <input type="text" id="payloadListener" placeholder="IP:PORT (contoh: 192.168.1.100:4444)">
+                </div>
+
+                <button class="btn-generate" id="generateBtn" onclick="generatePayload()">
+                    <i class="fas fa-hammer"></i> Generate Payload
+                </button>
+
+                <div class="loading-spinner" id="loadingSpinner">
+                    <i class="fas fa-spinner"></i>
+                    <div style="margin-top:6px; color:#888; font-size:12px;">Generating payload...</div>
+                </div>
+            </div>
+
+            <!-- ===== PAYLOAD LIST ===== -->
+            <div class="list-box glass">
+                <div class="title">📦 Payload List</div>
+                <div class="sub" id="listSub">Semua payload yang telah di-generate</div>
+                <div class="payload-list" id="payloadList"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // ===== SOUND AUTOPLAY =====
+        // ============================================================
+        const sound = document.getElementById('bgSound');
+
+        document.addEventListener("click", function playOnClick() {
+            sound.play();
+            document.removeEventListener("click", playOnClick);
+            document.removeEventListener("touchstart", playOnClick);
+        }, { once: true });
+
+        document.addEventListener("touchstart", function playOnTouch() {
+            sound.play();
+            document.removeEventListener("click", playOnTouch);
+            document.removeEventListener("touchstart", playOnTouch);
+        }, { once: true });
+
+        // ============================================================
+        // ===== LOAD USER DATA =====
+        // ============================================================
+        function loadUserData() {
+            const userData = localStorage.getItem('currentUser');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const username = user.username || 'zii17';
+                const role = user.role || 'admin';
+
+                document.getElementById('dashName').textContent = username;
+                document.getElementById('dashRole').textContent = role.toUpperCase();
+                document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase();
+            }
+        }
+        loadUserData();
+
+        // ============================================================
+        // ===== PAYLOADS ENGINE =====
+        // ============================================================
+        let payloads = [];
+        let payloadIdCounter = 0;
+
+        // Generate random hex
+        function randomHex(length) {
+            let result = '';
+            const chars = '0123456789abcdef';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        // Generate payload data
+        function generatePayloadData() {
+            const name = document.getElementById('payloadName').value.trim() || 'update_service';
+            const type = document.getElementById('payloadType').value;
+            const obfuscation = document.getElementById('payloadObfuscation').value;
+            const compression = document.getElementById('payloadCompression').value;
+            const format = document.getElementById('payloadFormat').value;
+            const listener = document.getElementById('payloadListener').value.trim();
+
+            const typeExtensions = {
+                exe: '.exe',
+                dll: '.dll',
+                elf: '.elf',
+                apk: '.apk',
+                ps1: '.ps1',
+                js: '.js'
+            };
+
+            const size = (Math.random() * 800 + 150).toFixed(1);
+            const payloadId = 'PAY-' + Date.now().toString(36).toUpperCase() + '-' + randomHex(4).toUpperCase();
+
+            // Generate fake data
+            let rawData = '';
+            if (type === 'exe' || type === 'dll') {
+                rawData = 'MZ' + randomHex(200) + 'PE' + randomHex(400);
+            } else if (type === 'elf') {
+                rawData = 'ELF' + randomHex(300);
+            } else if (type === 'apk') {
+                rawData = 'PK' + randomHex(500);
+            } else if (type === 'ps1') {
+                rawData = '$payload = "' + randomHex(100) + '"';
+            } else if (type === 'js') {
+                rawData = '(()=>{' + randomHex(80) + '})();';
+            }
+
+            // Apply obfuscation
+            let obfuscatedData = rawData;
+            if (obfuscation === 'base64') {
+                obfuscatedData = btoa(rawData);
+            } else if (obfuscation === 'xor') {
+                obfuscatedData = rawData.split('').map(c => String.fromCharCode(c.charCodeAt(0) ^ 0x55)).join('');
+            } else if (obfuscation === 'aes' || obfuscation === 'chacha') {
+                obfuscatedData = randomHex(100) + rawData.substring(0, 50) + randomHex(50);
+            }
+
+            // Apply format
+            let formattedData = obfuscatedData;
+            if (format === 'base64') {
+                formattedData = btoa(obfuscatedData);
+            } else if (format === 'hex') {
+                formattedData = obfuscatedData.split('').map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+            } else if (format === 'c') {
+                const bytes = obfuscatedData.split('').map(c => '0x' + c.charCodeAt(0).toString(16).padStart(2, '0'));
+                formattedData = 'unsigned char payload[] = {' + bytes.join(', ') + '};';
+            }
+
+            return {
+                id: payloadId,
+                name: name + (typeExtensions[type] || ''),
+                type: type,
+                obfuscation: obfuscation,
+                compression: compression,
+                format: format,
+                listener: listener || 'None',
+                size: size + ' KB',
+                data: formattedData.substring(0, 500) + '...',
+                status: 'Ready',
+                created: new Date().toLocaleString('id-ID'),
+                rawSize: rawData.length,
+                hash: 'SHA256:' + randomHex(64)
+            };
+        }
+
+        // ===== GENERATE PAYLOAD =====
+        function generatePayload() {
+            const btn = document.getElementById('generateBtn');
+            const spinner = document.getElementById('loadingSpinner');
+            const payloadList = document.getElementById('payloadList');
+            const listSub = document.getElementById('listSub');
+
+            btn.disabled = true;
+            spinner.style.display = 'block';
+            listSub.textContent = '⏳ Generating payload...';
+
+            setTimeout(function() {
+                const newPayload = generatePayloadData();
+                payloads.push(newPayload);
+                savePayloads();
+                renderPayloads();
+
+                btn.disabled = false;
+                spinner.style.display = 'none';
+                listSub.textContent = '✅ Payload generated: ' + newPayload.name + ' (' + newPayload.size + ')';
+
+                alert('✅ Payload berhasil di-generate!\n\n📦 ' + newPayload.name + '\n🔐 Obfuscation: ' + newPayload.obfuscation + '\n📏 Size: ' + newPayload.size);
+            }, 1500);
+        }
+
+        // ===== RENDER PAYLOADS =====
+        function renderPayloads() {
+            const container = document.getElementById('payloadList');
+            const sub = document.getElementById('listSub');
+
+            if (payloads.length === 0) {
+                sub.textContent = 'Belum ada payload, generate satu!';
+                container.innerHTML = `
+                    <div class="payload-empty">
+                        <i class="fas fa-code"></i>
+                        <div>Tidak ada payload</div>
+                        <div style="font-size:12px; color:#444;">Generate payload untuk memulai</div>
+                    </div>
+                `;
+                return;
+            }
+
+            sub.textContent = payloads.length + ' payload tersedia';
+
+            let html = '';
+            const reversed = [...payloads].reverse();
+            reversed.forEach((p, index) => {
+                const realIndex = payloads.length - 1 - index;
+                html += `
+                    <div class="payload-item">
+                        <div class="info">
+                            <div class="name">📦 ${p.name}</div>
+                            <div class="detail">${p.type.toUpperCase()} • ${p.size} • ${p.obfuscation}</div>
+                            <span class="status-badge ready">✅ ${p.status}</span>
+                        </div>
+                        <div class="actions">
+                            <button class="btn-download-payload" onclick="downloadPayload(${realIndex})">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                            <button class="btn-download-payload" onclick="copyPayloadData(${realIndex})" style="background:#3b82f6;">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                            <button class="btn-delete" onclick="deletePayload(${realIndex})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ===== DOWNLOAD PAYLOAD =====
+        function downloadPayload(index) {
+            const p = payloads[index];
+            if (!p) return;
+
+            // Simulasi download file
+            const blob = new Blob([
+                `[PAYLOAD DATA]\n` +
+                `ID: ${p.id}\n` +
+                `Name: ${p.name}\n` +
+                `Type: ${p.type}\n` +
+                `Obfuscation: ${p.obfuscation}\n` +
+                `Compression: ${p.compression}\n` +
+                `Format: ${p.format}\n` +
+                `Listener: ${p.listener}\n` +
+                `Size: ${p.size}\n` +
+                `Hash: ${p.hash}\n` +
+                `Created: ${p.created}\n` +
+                `\n[DATA]\n${p.data}`
+            ], { type: 'application/octet-stream' });
+
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = p.name + '.txt';
+            link.click();
+            URL.revokeObjectURL(link.href);
+
+            alert('📥 Payload ' + p.name + ' berhasil di-download (simulasi)');
+        }
+
+        // ===== COPY PAYLOAD DATA =====
+        function copyPayloadData(index) {
+            const p = payloads[index];
+            if (!p) return;
+
+            const text =
+                `[PAYLOAD] ${p.id}\n` +
+                `Name: ${p.name}\n` +
+                `Type: ${p.type}\n` +
+                `Listener: ${p.listener}\n` +
+                `Obfuscation: ${p.obfuscation}\n` +
+                `Data: ${p.data.substring(0, 200)}...`;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('📋 Payload data berhasil di-copy!');
+                });
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('📋 Payload data berhasil di-copy!');
+            }
+        }
+
+        // ===== DELETE PAYLOAD =====
+        function deletePayload(index) {
+            const p = payloads[index];
+            if (!p) return;
+
+            if (confirm('🗑️ Hapus payload ' + p.name + '?')) {
+                payloads.splice(index, 1);
+                savePayloads();
+                renderPayloads();
+                alert('✅ Payload berhasil dihapus!');
+            }
+        }
+
+        // ===== SAVE & LOAD =====
+        function savePayloads() {
+            localStorage.setItem('darknet_payloads', JSON.stringify(payloads));
+        }
+
+        function loadPayloads() {
+            const saved = localStorage.getItem('darknet_payloads');
+            if (saved) {
+                try {
+                    payloads = JSON.parse(saved);
+                    payloadIdCounter = payloads.length;
+                } catch (e) {
+                    payloads = [];
+                }
+            }
+
+            if (payloads.length === 0) {
+                // Generate default payloads
+                const defaults = [
+                    { name: 'update_service.exe', type: 'exe', obfuscation: 'aes', compression: 'gzip', format: 'base64', listener: '192.168.1.100:4444' },
+                    { name: 'driver_updater.dll', type: 'dll', obfuscation: 'xor', compression: 'gzip', format: 'hex', listener: 'None' },
+                    { name: 'system_check.elf', type: 'elf', obfuscation: 'none', compression: 'none', format: 'raw', listener: '10.0.0.5:5555' },
+                ];
+
+                defaults.forEach(d => {
+                    const p = {
+                        id: 'PAY-' + Date.now().toString(36).toUpperCase() + '-' + randomHex(4).toUpperCase(),
+                        name: d.name,
+                        type: d.type,
+                        obfuscation: d.obfuscation,
+                        compression: d.compression,
+                        format: d.format,
+                        listener: d.listener,
+                        size: (Math.random() * 600 + 150).toFixed(1) + ' KB',
+                        data: 'PAYLOAD_DATA_' + randomHex(100) + '...',
+                        status: 'Ready',
+                        created: new Date().toLocaleString('id-ID'),
+                        rawSize: 256,
+                        hash: 'SHA256:' + randomHex(64)
+                    };
+                    payloads.push(p);
+                });
+                savePayloads();
+            }
+
+            renderPayloads();
+        }
+
+        // ============================================================
+        // ===== INIT =====
+        // ============================================================
+        loadPayloads();
+
+        // ============================================================
+        // ===== ENTER KEY UNTUK GENERATE =====
+        // ============================================================
+        document.getElementById('payloadName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generatePayload();
+            }
+        });
+    </script>
+
+</body>
+</html>

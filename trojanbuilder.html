@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trojan Builder — DarkNet Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0B0A14; color: #F3F1FA; font-family: 'Inter', sans-serif; min-height: 100vh; padding: 20px; }
+        .bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.2; }
+        .bg-blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.25; }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+        .glass { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; backdrop-filter: blur(20px) saturate(140%); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        .wrapper { max-width: 800px; margin: 0 auto; }
+        .header-dash { padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .header-dash .greeting h1 { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p { font-size: 13px; color: #888; margin-top: 2px; }
+        .header-dash .user-info { display: flex; align-items: center; gap: 14px; }
+        .header-dash .user-info .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #9B7BFF, #FF7BC4); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; }
+        .header-dash .user-info .name { font-weight: 600; font-size: 14px; }
+        .header-dash .user-info .role { font-size: 11px; color: #888; }
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 10px; background: rgba(155,123,255,0.1); border: 1px solid rgba(155,123,255,0.2); color: #9B7BFF; text-decoration: none; font-size: 13px; font-weight: 500; transition: 0.3s; cursor: pointer; }
+        .back-btn:hover { background: rgba(155,123,255,0.2); }
+
+        .builder-box { padding: 30px; max-width: 600px; margin: 0 auto; }
+        .builder-box .title { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 600; margin-bottom: 4px; text-align: center; }
+        .builder-box .sub { font-size: 13px; color: #888; margin-bottom: 16px; text-align: center; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; color: #888; font-weight: 500; margin-bottom: 4px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #F3F1FA; font-size: 13px; font-family: 'JetBrains Mono', monospace; transition: 0.3s; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #9B7BFF; }
+        .form-group input::placeholder { color: #555; }
+        .form-group select option { background: #1a1a2e; }
+        .btn-build-trojan { width: 100%; padding: 14px; border-radius: 10px; background: linear-gradient(135deg, #9B7BFF, #7c3aed); color: #fff; border: none; font-weight: 700; font-size: 16px; cursor: pointer; transition: 0.3s; margin-top: 4px; }
+        .btn-build-trojan:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(155,123,255,0.3); }
+
+        .result-box { margin-top: 20px; padding: 20px; background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); display: none; }
+        .result-box .result-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
+        .result-box .result-item .label { color: #888; }
+        .result-box .result-item .value { color: #F3F1FA; font-family: 'JetBrains Mono', monospace; }
+        .btn-download-trojan { padding: 8px 20px; border-radius: 6px; background: #22c55e; color: #fff; border: none; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn-download-trojan:hover { transform: scale(1.05); }
+        @media (max-width: 600px) { .header-dash { flex-direction: column; align-items: stretch; text-align: center; } .header-dash .user-info { justify-content: center; } }
+    </style>
+</head>
+<body>
+    <video class="bg-video" autoplay muted loop playsinline><source src="assets/intro.mp4" type="video/mp4"></video>
+    <div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+    <audio id="bgSound" loop preload="auto"><source src="assets/music.mp3" type="audio/mpeg"></audio>
+
+    <div class="wrapper">
+        <header class="header-dash glass">
+            <div class="greeting"><h1><i class="fas fa-bug" style="color:#9B7BFF;"></i> Trojan <span>Builder</span></h1><p>Build custom trojan payloads</p></div>
+            <div class="user-info"><div class="avatar" id="dashAvatar">Z</div><div><div class="name" id="dashName">zii17</div><div class="role" id="dashRole">ADMIN</div></div><a href="private.html" class="back-btn"><i class="fas fa-arrow-left"></i> Kembali</a></div>
+        </header>
+
+        <div class="builder-box glass">
+            <div class="title">⚙️ Build Trojan</div>
+            <div class="sub">Konfigurasi trojan sebelum di-build</div>
+
+            <div class="form-group"><label>Nama Trojan</label><input type="text" id="trojanName" value="system_update"></div>
+            <div class="form-group"><label>Type</label><select id="trojanType"><option value="exe">Windows EXE</option><option value="dll">DLL</option><option value="ps1">PowerShell</option></select></div>
+            <div class="form-group"><label>Obfuscation</label><select id="trojanObf"><option value="AES-256">AES-256</option><option value="XOR">XOR</option><option value="Base64">Base64</option><option value="None">None</option></select></div>
+            <div class="form-group"><label>Packer</label><select id="trojanPacker"><option value="UPX">UPX</option><option value="VMProtect">VMProtect</option><option value="None">None</option></select></div>
+
+            <button class="btn-build-trojan" onclick="buildTrojan()"><i class="fas fa-hammer"></i> Build Trojan</button>
+
+            <div class="result-box" id="trojanResult">
+                <div style="font-weight:600; margin-bottom:8px;">📦 Build Result</div>
+                <div class="result-item"><span class="label">File</span><span class="value" id="trojanFile">-</span></div>
+                <div class="result-item"><span class="label">Type</span><span class="value" id="trojanTypeResult">-</span></div>
+                <div class="result-item"><span class="label">Obfuscation</span><span class="value" id="trojanObfResult">-</span></div>
+                <div class="result-item"><span class="label">Size</span><span class="value" id="trojanSize">-</span></div>
+                <div class="result-item"><span class="label">Status</span><span class="value" style="color:#22c55e;" id="trojanStatus">✅ Ready</span></div>
+                <button class="btn-download-trojan" onclick="downloadTrojan()"><i class="fas fa-download"></i> Download Trojan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sound = document.getElementById('bgSound');
+        document.addEventListener("click", function playOnClick() { sound.play(); document.removeEventListener("click", playOnClick); document.removeEventListener("touchstart", playOnClick); }, { once: true });
+        document.addEventListener("touchstart", function playOnTouch() { sound.play(); document.removeEventListener("click", playOnTouch); document.removeEventListener("touchstart", playOnTouch); }, { once: true });
+
+        function loadUserData() { const userData = localStorage.getItem('currentUser'); if (userData) { const user = JSON.parse(userData); const username = user.username || 'zii17'; const role = user.role || 'admin'; document.getElementById('dashName').textContent = username; document.getElementById('dashRole').textContent = role.toUpperCase(); document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase(); } }
+        loadUserData();
+
+        let lastTrojan = null;
+
+        function buildTrojan() {
+            const name = document.getElementById('trojanName').value.trim() || 'system_update';
+            const type = document.getElementById('trojanType').value;
+            const obf = document.getElementById('trojanObf').value;
+            const packer = document.getElementById('trojanPacker').value;
+            const size = (Math.random() * 600 + 150).toFixed(1);
+
+            lastTrojan = { name, type, obf, packer, size };
+
+            document.getElementById('trojanFile').textContent = name + (type === 'exe' ? '.exe' : type === 'dll' ? '.dll' : '.ps1');
+            document.getElementById('trojanTypeResult').textContent = type.toUpperCase();
+            document.getElementById('trojanObfResult').textContent = obf;
+            document.getElementById('trojanSize').textContent = size + ' KB';
+            document.getElementById('trojanResult').style.display = 'block';
+
+            alert('✅ Trojan berhasil di-build!\n\n📦 ' + name + '\n🔐 ' + obf + '\n📏 ' + size + ' KB');
+        }
+
+        function downloadTrojan() {
+            if (!lastTrojan) { alert('⚠️ Build trojan terlebih dahulu!'); return; }
+            const blob = new Blob(['[TROJAN PAYLOAD]\nName: ' + lastTrojan.name + '\nType: ' + lastTrojan.type + '\nObfuscation: ' + lastTrojan.obf + '\nPacker: ' + lastTrojan.packer + '\nSize: ' + lastTrojan.size + ' KB\n\n[!] Simulasi download untuk edukasi'], { type: 'application/octet-stream' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = lastTrojan.name + '.txt';
+            link.click();
+            URL.revokeObjectURL(link.href);
+            alert('📥 Download simulasi: ' + lastTrojan.name + '.txt');
+        }
+    </script>
+</body>
+</html>

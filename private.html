@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>DarkNet Hub — Control Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0B0A14;
+            color: #F3F1FA;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.2;
+        }
+        .bg-blobs {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.25;
+        }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+
+        .glass {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            backdrop-filter: blur(20px) saturate(140%);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .wrapper {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 20px;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar-dash {
+            padding: 20px 14px;
+            position: sticky;
+            top: 16px;
+            height: fit-content;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+        }
+        .sidebar-dash::-webkit-scrollbar { width: 3px; }
+        .sidebar-dash::-webkit-scrollbar-thumb { background: #9B7BFF; border-radius: 10px; }
+
+        .sidebar-dash .logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #9B7BFF;
+        }
+        .sidebar-dash .logo i { font-size: 22px; }
+        .sidebar-dash .logo span { color: #F3F1FA; }
+
+        .sidebar-dash .menu-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            color: #555;
+            letter-spacing: 1px;
+            padding: 8px 12px 4px;
+            font-weight: 600;
+        }
+
+        .sidebar-dash .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            color: #888;
+            cursor: pointer;
+            transition: 0.25s;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        .sidebar-dash .menu-item:hover {
+            background: rgba(255,255,255,0.06);
+            color: #F3F1FA;
+        }
+        .sidebar-dash .menu-item.active {
+            background: rgba(155,123,255,0.12);
+            color: #9B7BFF;
+            border-left: 3px solid #9B7BFF;
+        }
+        .sidebar-dash .menu-item i { width: 20px; font-size: 14px; text-align: center; }
+        .sidebar-dash .menu-item .badge-dash {
+            margin-left: auto;
+            font-size: 9px;
+            padding: 2px 8px;
+            border-radius: 30px;
+            background: rgba(239,68,68,0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239,68,68,0.2);
+        }
+        .sidebar-dash .menu-item .badge-dash.green {
+            background: rgba(34,197,94,0.15);
+            color: #22c55e;
+            border-color: rgba(34,197,94,0.2);
+        }
+
+        .sidebar-dash a {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .sidebar-dash .back-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            margin-top: 12px;
+            color: #9B7BFF;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: 0.25s;
+            font-size: 13px;
+            font-weight: 500;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 14px;
+            text-decoration: none;
+        }
+        .sidebar-dash .back-link:hover {
+            background: rgba(155,123,255,0.08);
+        }
+        .sidebar-dash .back-link i { width: 20px; }
+
+        /* ===== MAIN ===== */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* ===== HEADER ===== */
+        .header-dash {
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .header-dash .greeting h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p {
+            font-size: 13px;
+            color: #888;
+            margin-top: 2px;
+        }
+        .header-dash .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header-dash .user-info .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #9B7BFF, #FF7BC4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: #fff;
+        }
+        .header-dash .user-info .name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .header-dash .user-info .role {
+            font-size: 11px;
+            color: #888;
+        }
+
+        /* ===== STATS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+        .stat-card-dash {
+            padding: 16px 18px;
+            text-align: left;
+        }
+        .stat-card-dash .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stat-card-dash .stat-icon {
+            font-size: 24px;
+            color: #9B7BFF;
+        }
+        .stat-card-dash .stat-number {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+        .stat-card-dash .stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+        .stat-card-dash .stat-status {
+            font-size: 10px;
+            color: #22c55e;
+            font-weight: 500;
+        }
+        .stat-card-dash .stat-status.offline { color: #ef4444; }
+
+        /* ===== CHART + STATUS ===== */
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 16px;
+        }
+
+        /* ===== CHART ===== */
+        .chart-box {
+            padding: 18px 20px;
+        }
+        .chart-box .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .chart-box .chart-header .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .chart-box .chart-header .title i { color: #9B7BFF; margin-right: 6px; }
+        .chart-box .chart-header .target-info {
+            font-size: 12px;
+            color: #888;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .chart-box .chart-header .target-info strong { color: #F3F1FA; }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 130px;
+            gap: 8px;
+        }
+        .chart-bar-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .chart-bar-item .bar {
+            width: 100%;
+            max-width: 32px;
+            border-radius: 4px 4px 0 0;
+            background: linear-gradient(180deg, #9B7BFF, #7c3aed);
+            min-height: 6px;
+            transition: height 0.6s ease;
+        }
+        .chart-bar-item .bar-label {
+            font-size: 10px;
+            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .chart-bar-item .bar-value {
+            font-size: 9px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .chart-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .chart-footer .info-item {
+            font-size: 12px;
+            color: #888;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .chart-footer .info-item strong { color: #F3F1FA; }
+        .chart-footer .power-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chart-footer .power-bar .bar-bg {
+            width: 80px;
+            height: 6px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .chart-footer .power-bar .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #22c55e, #fbbf24, #ef4444);
+            border-radius: 10px;
+            width: 80%;
+        }
+        .chart-footer .power-bar .label {
+            font-size: 11px;
+            color: #fbbf24;
+            font-weight: 600;
+        }
+        .btn-stop {
+            padding: 6px 18px;
+            border-radius: 30px;
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-stop:hover { background: #dc2626; transform: scale(1.02); }
+
+        /* ===== SYSTEM STATUS ===== */
+        .status-box {
+            padding: 18px 20px;
+        }
+        .status-box .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .status-box .title i { color: #9B7BFF; margin-right: 6px; }
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .status-item {
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+        .status-item .label {
+            font-size: 11px;
+            color: #888;
+        }
+        .status-item .value {
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .status-item .value .perc { font-size: 14px; }
+
+        /* ===== RECENT ACTIVITY ===== */
+        .activity-box {
+            padding: 18px 20px;
+        }
+        .activity-box .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .activity-box .title a {
+            font-size: 11px;
+            color: #9B7BFF;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .activity-box .title a:hover { text-decoration: underline; }
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-item .icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(155,123,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9B7BFF;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .activity-item .content {
+            flex: 1;
+        }
+        .activity-item .content .title-act {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .activity-item .content .desc {
+            font-size: 11px;
+            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .activity-item .time {
+            font-size: 10px;
+            color: #555;
+            white-space: nowrap;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ===== SESSIONS ===== */
+        .sessions-box {
+            padding: 18px 20px;
+        }
+        .sessions-box .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .sessions-box .title i { color: #9B7BFF; margin-right: 6px; }
+
+        .sessions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .session-item {
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 12px 14px;
+            text-align: center;
+        }
+        .session-item .time {
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            color: #9B7BFF;
+        }
+        .session-item .ip {
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            color: #F3F1FA;
+            margin-top: 4px;
+        }
+        .session-item .os {
+            font-size: 10px;
+            color: #666;
+        }
+        .session-item .status-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22c55e;
+            margin-right: 4px;
+        }
+
+        /* ===== WARNING ===== */
+        .warning-box {
+            padding: 14px 20px;
+            text-align: center;
+            font-size: 11px;
+            color: #555;
+            border: 1px solid rgba(239,68,68,0.15);
+        }
+        .warning-box i { color: #ef4444; margin-right: 6px; }
+
+        .footer-dash {
+            text-align: center;
+            padding: 12px 0;
+            font-size: 11px;
+            color: #444;
+        }
+
+        /* ===== PAGE DASHBOARD (HANYA UNTUK HOME) ===== */
+        .page-dash {
+            display: none;
+            animation: fadePage 0.4s ease;
+        }
+        .page-dash.active {
+            display: block;
+        }
+        @keyframes fadePage {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .wrapper { grid-template-columns: 1fr; }
+            .sidebar-dash {
+                position: relative;
+                top: 0;
+                max-height: none;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 2px;
+                padding: 14px;
+            }
+            .sidebar-dash .logo { grid-column: 1 / -1; }
+            .sidebar-dash .menu-label { display: none; }
+            .sidebar-dash .back-link { grid-column: 1 / -1; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .row-2 { grid-template-columns: 1fr; }
+            .sessions-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .header-dash { flex-direction: column; align-items: stretch; text-align: center; }
+            .header-dash .user-info { justify-content: center; }
+            .chart-bars { height: 100px; }
+            .sessions-grid { grid-template-columns: 1fr; }
+            .status-grid { grid-template-columns: 1fr; }
+            .sidebar-dash { grid-template-columns: 1fr 1fr; }
+            .chart-footer { flex-direction: column; align-items: stretch; text-align: center; }
+            .chart-footer .power-bar { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== VIDEO BACKGROUND ===== -->
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="assets/intro.mp4" type="video/mp4">
+    </video>
+
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- ===== SOUND ===== -->
+    <audio id="bgSound" loop preload="auto">
+        <source src="assets/music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ===== WRAPPER ===== -->
+    <div class="wrapper">
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar-dash glass">
+            <div class="logo">
+                <i class="fas fa-skull"></i> <span>DarkNet</span>Hub
+            </div>
+
+            <div class="menu-label">Dashboard</div>
+            <div class="menu-item active" onclick="openPage('dashboard')"><i class="fas fa-th-large"></i> Dashboard</div>
+
+            <!-- ===== LINK KE DDOSATTACK.HTML ===== -->
+            <a href="ddosattack.html">
+                <div class="menu-item"><i class="fas fa-bolt"></i> DDoS Attack</div>
+            </a>
+
+            <!-- ===== LINK KE OSINT.HTML ===== -->
+            <a href="osint.html">
+                <div class="menu-item"><i class="fas fa-search"></i> OSINT</div>
+            </a>
+
+            <!-- ===== LINK KE TROJANBUILDER.HTML ===== -->
+            <a href="trojanbuilder.html">
+                <div class="menu-item"><i class="fas fa-bug"></i> Trojan Builder</div>
+            </a>
+
+            <!-- ===== LINK KE RATBUILDER.HTML ===== -->
+            <a href="ratbuilder.html">
+                <div class="menu-item"><i class="fas fa-robot"></i> RAT Builder</div>
+            </a>
+
+            <!-- ===== LINK KE DLLINJECTOR.HTML ===== -->
+            <a href="dllinjector.html">
+                <div class="menu-item"><i class="fas fa-cubes"></i> DLL Injector</div>
+            </a>
+
+            <!-- ===== LINK KE PAYLOADS.HTML ===== -->
+            <a href="payloads.html">
+                <div class="menu-item"><i class="fas fa-code"></i> Payloads</div>
+            </a>
+
+            <div class="menu-label">Management</div>
+
+            <!-- ===== LINK KE LOGS.HTML ===== -->
+            <a href="logs.html">
+                <div class="menu-item"><i class="fas fa-file-alt"></i> Logs</div>
+            </a>
+
+            <!-- ===== LINK KE SESSIONS.HTML ===== -->
+            <a href="sessions.html">
+                <div class="menu-item"><i class="fas fa-users"></i> Sessions</div>
+            </a>
+
+            <!-- ===== LINK KE TARGETS.HTML ===== -->
+            <a href="targets.html">
+                <div class="menu-item"><i class="fas fa-crosshairs"></i> Targets</div>
+            </a>
+
+            <!-- ===== LINK KE BLACKLIST.HTML ===== -->
+            <a href="blacklist.html">
+                <div class="menu-item"><i class="fas fa-ban"></i> Blacklist</div>
+            </a>
+
+            <div class="menu-label">System</div>
+
+            <!-- ===== LINK KE SETTINGS.HTML ===== -->
+            <a href="settings.html">
+                <div class="menu-item"><i class="fas fa-cog"></i> Settings</div>
+            </a>
+
+            <!-- ===== LINK KE APIKEYS.HTML ===== -->
+            <a href="apikeys.html">
+                <div class="menu-item"><i class="fas fa-key"></i> API Keys</div>
+            </a>
+
+            <!-- ===== LINK KE UPDATES.HTML ===== -->
+            <a href="updates.html">
+                <div class="menu-item"><i class="fas fa-sync-alt"></i> Updates</div>
+            </a>
+
+            <!-- ===== LINK KE SUPPORT.HTML ===== -->
+            <a href="support.html">
+                <div class="menu-item"><i class="fas fa-life-ring"></i> Support</div>
+            </a>
+
+            <a href="portofolio.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> Kembali ke Portfolio
+            </a>
+        </aside>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="main-content">
+
+            <!-- ===== HEADER ===== -->
+            <header class="header-dash glass">
+                <div class="greeting">
+                    <h1>Welcome back, <span id="dashUsername">shadow_admin</span></h1>
+                    <p>Control, analyze and dominate.</p>
+                </div>
+                <div class="user-info">
+                    <div class="avatar" id="dashAvatar">S</div>
+                    <div>
+                        <div class="name" id="dashName">shadow_admin</div>
+                        <div class="role" id="dashRole">ADMIN</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ============================================================ -->
+            <!-- ===== PAGE DASHBOARD ===== -->
+            <!-- ============================================================ -->
+            <div class="page-dash active" id="page-dashboard">
+
+                <!-- STATS -->
+                <div class="stats-grid">
+                    <div class="stat-card-dash glass">
+                        <div class="stat-top"><span class="stat-icon"><i class="fas fa-bolt"></i></span><span class="stat-status"><i class="fas fa-circle"></i> Running</span></div>
+                        <div class="stat-number">4</div>
+                        <div class="stat-label">DDoS Attacks</div>
+                    </div>
+                    <div class="stat-card-dash glass">
+                        <div class="stat-top"><span class="stat-icon"><i class="fas fa-robot"></i></span><span class="stat-status"><i class="fas fa-circle"></i> Online</span></div>
+                        <div class="stat-number">3</div>
+                        <div class="stat-label">RAT Sessions</div>
+                    </div>
+                    <div class="stat-card-dash glass">
+                        <div class="stat-top"><span class="stat-icon"><i class="fas fa-search"></i></span><span class="stat-status"><i class="fas fa-circle"></i> Online</span></div>
+                        <div class="stat-number">12</div>
+                        <div class="stat-label">OSINT Searches</div>
+                    </div>
+                    <div class="stat-card-dash glass">
+                        <div class="stat-top"><span class="stat-icon"><i class="fas fa-code"></i></span><span class="stat-status"><i class="fas fa-circle"></i> Created</span></div>
+                        <div class="stat-number">8</div>
+                        <div class="stat-label">Payloads</div>
+                    </div>
+                </div>
+
+                <!-- CHART + STATUS -->
+                <div class="row-2">
+
+                    <!-- CHART -->
+                    <div class="chart-box glass">
+                        <div class="chart-header">
+                            <div class="title"><i class="fas fa-chart-line"></i> DDoS Attack Status</div>
+                            <div class="target-info">Target: <strong>185.199.108.153</strong></div>
+                        </div>
+                        <div class="chart-bars">
+                            <div class="chart-bar-item"><div class="bar" style="height:30px;"></div><div class="bar-value">1K</div><div class="bar-label">23:42</div></div>
+                            <div class="chart-bar-item"><div class="bar" style="height:50px;"></div><div class="bar-value">2K</div><div class="bar-label">23:43</div></div>
+                            <div class="chart-bar-item"><div class="bar" style="height:80px;"></div><div class="bar-value">3K</div><div class="bar-label">23:44</div></div>
+                            <div class="chart-bar-item"><div class="bar" style="height:60px;"></div><div class="bar-value">2.5K</div><div class="bar-label">23:45</div></div>
+                            <div class="chart-bar-item"><div class="bar" style="height:100px;"></div><div class="bar-value">4K</div><div class="bar-label">23:46</div></div>
+                            <div class="chart-bar-item"><div class="bar" style="height:70px;"></div><div class="bar-value">3K</div><div class="bar-label">23:47</div></div>
+                            <div class="chart-bar-item"><div class="bar" style="height:120px;"></div><div class="bar-value">5K</div><div class="bar-label">23:48</div></div>
+                        </div>
+                        <div class="chart-footer">
+                            <div class="info-item">Method: <strong>HTTP Flood</strong></div>
+                            <div class="info-item">Duration: <strong>00:05:42</strong></div>
+                            <div class="power-bar">
+                                <span class="label">Power: High (80%)</span>
+                                <div class="bar-bg"><div class="bar-fill" style="width:80%;"></div></div>
+                            </div>
+                            <button class="btn-stop" onclick="alert('🛑 Attack stopped!')"><i class="fas fa-stop"></i> Stop Attack</button>
+                        </div>
+                    </div>
+
+                    <!-- SYSTEM STATUS -->
+                    <div class="status-box glass">
+                        <div class="title"><i class="fas fa-server"></i> System Status</div>
+                        <div class="status-grid">
+                            <div class="status-item"><div class="label">CPU Usage</div><div class="value">78<span class="perc">%</span></div></div>
+                            <div class="status-item"><div class="label">RAM Usage</div><div class="value">62<span class="perc">%</span></div></div>
+                            <div class="status-item"><div class="label">Network</div><div class="value">1.2 Gbps</div></div>
+                            <div class="status-item"><div class="label">Active Connections</div><div class="value">15</div></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RECENT ACTIVITY -->
+                <div class="activity-box glass">
+                    <div class="title">
+                        <span><i class="fas fa-history" style="color:#9B7BFF; margin-right:6px;"></i> Recent Activity</span>
+                        <a onclick="alert('📋 Semua aktivitas ditampilkan')">Lihat semua</a>
+                    </div>
+                    <div class="activity-item">
+                        <div class="icon"><i class="fas fa-bolt"></i></div>
+                        <div class="content"><div class="title-act">DDoS Attack Started</div><div class="desc">Target: 185.199.108.153 • Method: HTTP Flood</div></div>
+                        <div class="time">00:05:42</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="icon"><i class="fas fa-robot"></i></div>
+                        <div class="content"><div class="title-act">RAT Connected</div><div class="desc">Session from: 103.27.45.12</div></div>
+                        <div class="time">00:04:20</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="icon"><i class="fas fa-search"></i></div>
+                        <div class="content"><div class="title-act">OSINT Search Completed</div><div class="desc">Keyword: "admin panel"</div></div>
+                        <div class="time">00:03:10</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="icon"><i class="fas fa-code"></i></div>
+                        <div class="content"><div class="title-act">Payload Generated</div><div class="desc">File: update_service.exe</div></div>
+                        <div class="time">00:02:05</div>
+                    </div>
+                </div>
+
+                <!-- SESSIONS -->
+                <div class="sessions-box glass">
+                    <div class="title"><i class="fas fa-users"></i> Active Sessions</div>
+                    <div class="sessions-grid">
+                        <div class="session-item"><div class="time">23:47</div><div class="ip">103.27.45.12</div><div class="os"><span class="status-dot"></span>Windows 10</div></div>
+                        <div class="session-item"><div class="time">23:45</div><div class="ip">185.199.108.153</div><div class="os"><span class="status-dot"></span>Windows Server</div></div>
+                        <div class="session-item"><div class="time">23:43</div><div class="ip">45.77.232.11</div><div class="os"><span class="status-dot"></span>Windows 11</div></div>
+                        <div class="session-item"><div class="time">23:40</div><div class="ip">192.168.1.105</div><div class="os"><span class="status-dot"></span>Windows 10</div></div>
+                    </div>
+                </div>
+
+                <!-- WARNING -->
+                <div class="warning-box glass">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Warning: Unauthorized access to systems is illegal. This panel is for educational and authorized testing only.
+                </div>
+
+                <div class="footer-dash">
+                    © 2024 DarkNet Hub. All rights reserved.
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // ===== SOUND AUTOPLAY =====
+        // ============================================================
+        const sound = document.getElementById('bgSound');
+
+        document.addEventListener("click", function playOnClick() {
+            sound.play();
+            document.removeEventListener("click", playOnClick);
+            document.removeEventListener("touchstart", playOnClick);
+        }, { once: true });
+
+        document.addEventListener("touchstart", function playOnTouch() {
+            sound.play();
+            document.removeEventListener("click", playOnTouch);
+            document.removeEventListener("touchstart", playOnTouch);
+        }, { once: true });
+
+        // ============================================================
+        // ===== OPEN PAGE (HANYA UNTUK DASHBOARD) =====
+        // ============================================================
+        function openPage(pageId) {
+            document.querySelectorAll('.page-dash').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            const menuItem = document.querySelector('.menu-item[onclick*="' + pageId + '"]');
+            if (menuItem) menuItem.classList.add('active');
+        }
+
+        // ============================================================
+        // ===== LOAD USER DATA =====
+        // ============================================================
+        function loadUserData() {
+            const userData = localStorage.getItem('currentUser');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const username = user.username || 'shadow_admin';
+                const role = user.role || 'admin';
+
+                document.getElementById('dashUsername').textContent = username;
+                document.getElementById('dashName').textContent = username;
+                document.getElementById('dashRole').textContent = role.toUpperCase();
+                document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase();
+            }
+        }
+
+        loadUserData();
+    </script>
+
+</body>
+</html>

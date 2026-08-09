@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Logs — DarkNet Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0B0A14;
+            color: #F3F1FA;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.2;
+        }
+        .bg-blobs {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.25;
+        }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+
+        .glass {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            backdrop-filter: blur(20px) saturate(140%);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .header-dash {
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .header-dash .greeting h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p {
+            font-size: 13px;
+            color: #888;
+            margin-top: 2px;
+        }
+        .header-dash .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header-dash .user-info .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #9B7BFF, #FF7BC4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: #fff;
+        }
+        .header-dash .user-info .name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .header-dash .user-info .role {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 10px;
+            background: rgba(155,123,255,0.1);
+            border: 1px solid rgba(155,123,255,0.2);
+            color: #9B7BFF;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .back-btn:hover {
+            background: rgba(155,123,255,0.2);
+        }
+
+        /* ===== LOGS ===== */
+        .logs-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* ===== FILTER ===== */
+        .filter-box {
+            padding: 24px 22px;
+        }
+        .filter-box .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .filter-box .sub {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .filter-group input, .filter-group select {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #F3F1FA;
+            font-size: 13px;
+            font-family: 'JetBrains Mono', monospace;
+            min-width: 120px;
+        }
+        .filter-group input:focus, .filter-group select:focus {
+            outline: none;
+            border-color: #9B7BFF;
+        }
+        .filter-group input::placeholder {
+            color: #555;
+        }
+        .filter-group select option {
+            background: #1a1a2e;
+        }
+
+        .btn-filter {
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #9B7BFF, #7c3aed);
+            color: #fff;
+            border: none;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-filter:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(155,123,255,0.3);
+        }
+        .btn-filter.clear {
+            background: rgba(255,255,255,0.08);
+        }
+        .btn-filter.clear:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .stats-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .stats-mini .item {
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            padding: 10px 14px;
+            text-align: center;
+        }
+        .stats-mini .item .num {
+            font-size: 20px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            color: #9B7BFF;
+        }
+        .stats-mini .item .label {
+            font-size: 10px;
+            color: #666;
+        }
+
+        /* ===== LOG LIST ===== */
+        .log-box {
+            padding: 24px 22px;
+        }
+        .log-box .title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .log-box .sub {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .log-list {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .log-list::-webkit-scrollbar { width: 4px; }
+        .log-list::-webkit-scrollbar-thumb { background: #9B7BFF; border-radius: 10px; }
+
+        .log-item {
+            display: flex;
+            gap: 12px;
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            animation: fadeIn 0.3s ease;
+            align-items: flex-start;
+        }
+        .log-item:hover {
+            background: rgba(255,255,255,0.02);
+        }
+        .log-item .icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(155,123,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9B7BFF;
+            font-size: 12px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .log-item .content {
+            flex: 1;
+        }
+        .log-item .content .title-log {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .log-item .content .desc-log {
+            font-size: 12px;
+            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .log-item .time-log {
+            font-size: 10px;
+            color: #555;
+            white-space: nowrap;
+            font-family: 'JetBrains Mono', monospace;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .log-item .status-badge {
+            font-size: 9px;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .log-item .status-badge.success { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .log-item .status-badge.danger { background: rgba(239,68,68,0.15); color: #ef4444; }
+        .log-item .status-badge.warning { background: rgba(251,191,36,0.15); color: #fbbf24; }
+        .log-item .status-badge.info { background: rgba(59,130,246,0.15); color: #3b82f6; }
+
+        .log-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #555;
+        }
+        .log-empty i {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+            color: #3a3a4a;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 820px) {
+            .logs-container {
+                grid-template-columns: 1fr;
+            }
+            .filter-group {
+                flex-direction: column;
+            }
+            .filter-group input, .filter-group select {
+                width: 100%;
+            }
+            .stats-mini {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+            }
+        }
+        @media (max-width: 600px) {
+            .header-dash {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            .header-dash .user-info {
+                justify-content: center;
+            }
+            .stats-mini {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== VIDEO BACKGROUND ===== -->
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="assets/intro.mp4" type="video/mp4">
+    </video>
+
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- ===== SOUND ===== -->
+    <audio id="bgSound" loop preload="auto">
+        <source src="assets/music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ===== WRAPPER ===== -->
+    <div class="wrapper">
+
+        <!-- ===== HEADER ===== -->
+        <header class="header-dash glass">
+            <div class="greeting">
+                <h1><i class="fas fa-file-alt" style="color:#9B7BFF;"></i> Logs <span>System</span></h1>
+                <p>Real-time activity logs & monitoring</p>
+            </div>
+            <div class="user-info">
+                <div class="avatar" id="dashAvatar">Z</div>
+                <div>
+                    <div class="name" id="dashName">zii17</div>
+                    <div class="role" id="dashRole">ADMIN</div>
+                </div>
+                <a href="private.html" class="back-btn"><i class="fas fa-arrow-left"></i> Kembali</a>
+            </div>
+        </header>
+
+        <!-- ===== LOGS CONTAINER ===== -->
+        <div class="logs-container">
+
+            <!-- ===== FILTER ===== -->
+            <div class="filter-box glass">
+                <div class="title">🔍 Filter Logs</div>
+                <div class="sub">Cari & filter aktivitas sistem</div>
+
+                <div class="filter-group">
+                    <input type="text" id="searchLog" placeholder="Cari keyword..." oninput="applyFilter()">
+                    <select id="filterType" onchange="applyFilter()">
+                        <option value="all">Semua Tipe</option>
+                        <option value="system">System</option>
+                        <option value="security">Security</option>
+                        <option value="attack">Attack</option>
+                        <option value="rat">RAT</option>
+                        <option value="osint">OSINT</option>
+                        <option value="payload">Payload</option>
+                    </select>
+                    <select id="filterStatus" onchange="applyFilter()">
+                        <option value="all">Semua Status</option>
+                        <option value="success">✅ Success</option>
+                        <option value="danger">❌ Danger</option>
+                        <option value="warning">⚠️ Warning</option>
+                        <option value="info">ℹ️ Info</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn-filter" onclick="applyFilter()"><i class="fas fa-search"></i> Apply Filter</button>
+                    <button class="btn-filter clear" onclick="clearFilter()"><i class="fas fa-times"></i> Clear</button>
+                    <button class="btn-filter" onclick="addTestLog()" style="background:#22c55e;"><i class="fas fa-plus"></i> Add Test Log</button>
+                </div>
+
+                <div class="stats-mini">
+                    <div class="item"><div class="num" id="totalLogs">0</div><div class="label">Total</div></div>
+                    <div class="item"><div class="num" id="successLogs">0</div><div class="label">Success</div></div>
+                    <div class="item"><div class="num" id="dangerLogs">0</div><div class="label">Danger</div></div>
+                    <div class="item"><div class="num" id="warningLogs">0</div><div class="label">Warning</div></div>
+                </div>
+            </div>
+
+            <!-- ===== LOG LIST ===== -->
+            <div class="log-box glass">
+                <div class="title">📋 Log List</div>
+                <div class="sub" id="logSub">Menampilkan semua log</div>
+                <div class="log-list" id="logList"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // ===== SOUND AUTOPLAY =====
+        // ============================================================
+        const sound = document.getElementById('bgSound');
+
+        document.addEventListener("click", function playOnClick() {
+            sound.play();
+            document.removeEventListener("click", playOnClick);
+            document.removeEventListener("touchstart", playOnClick);
+        }, { once: true });
+
+        document.addEventListener("touchstart", function playOnTouch() {
+            sound.play();
+            document.removeEventListener("click", playOnTouch);
+            document.removeEventListener("touchstart", playOnTouch);
+        }, { once: true });
+
+        // ============================================================
+        // ===== LOAD USER DATA =====
+        // ============================================================
+        function loadUserData() {
+            const userData = localStorage.getItem('currentUser');
+            if (userData) {
+                const user = JSON.parse(userData);
+                const username = user.username || 'zii17';
+                const role = user.role || 'admin';
+
+                document.getElementById('dashName').textContent = username;
+                document.getElementById('dashRole').textContent = role.toUpperCase();
+                document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase();
+            }
+        }
+        loadUserData();
+
+        // ============================================================
+        // ===== LOGS ENGINE =====
+        // ============================================================
+        let logs = [];
+        let logIdCounter = 0;
+
+        // Log Types & Icons
+        const logIcons = {
+            system: 'fa-server',
+            security: 'fa-shield-alt',
+            attack: 'fa-bolt',
+            rat: 'fa-robot',
+            osint: 'fa-search',
+            payload: 'fa-code'
+        };
+
+        // Generate random log
+        function generateLog() {
+            const types = ['system', 'security', 'attack', 'rat', 'osint', 'payload'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            const statuses = ['success', 'danger', 'warning', 'info'];
+            const status = statuses[Math.floor(Math.random() * statuses.length)];
+
+            const messages = {
+                system: [
+                    'System reboot completed',
+                    'Cron job executed',
+                    'Log rotation finished',
+                    'System update installed',
+                    'Service restarted'
+                ],
+                security: [
+                    'Login attempt from unknown IP',
+                    'Firewall rule updated',
+                    'Brute force detected',
+                    'SSL certificate renewed',
+                    '2FA enabled for user'
+                ],
+                attack: [
+                    'DDoS Attack started',
+                    'HTTP Flood detected',
+                    'SYN flood mitigated',
+                    'Attack stopped successfully',
+                    'New attack vector detected'
+                ],
+                rat: [
+                    'RAT session connected',
+                    'RAT command executed',
+                    'RAT payload deployed',
+                    'RAT session closed',
+                    'RAT heartbeat received'
+                ],
+                osint: [
+                    'OSINT search completed',
+                    'Domain lookup finished',
+                    'Email reputation checked',
+                    'IP geolocation resolved',
+                    'Breach data found'
+                ],
+                payload: [
+                    'Payload generated',
+                    'Payload obfuscated',
+                    'Payload delivered',
+                    'Payload encrypted',
+                    'Payload analysis complete'
+                ]
+            };
+
+            const details = {
+                system: [
+                    'Uptime: 14d 7h 32m',
+                    'Memory: 62% used',
+                    'CPU: 78% used',
+                    'Disk: 45% used',
+                    'Swap: 12% used'
+                ],
+                security: [
+                    'IP: 103.27.45.' + Math.floor(Math.random() * 255),
+                    'Rule ID: SEC-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
+                    'Attempts: ' + Math.floor(Math.random() * 100 + 1),
+                    'Cert: ' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+                    'User: admin_' + Math.random().toString(36).substring(2, 4)
+                ],
+                attack: [
+                    'Target: 185.199.108.' + Math.floor(Math.random() * 255),
+                    'Method: HTTP Flood',
+                    'Traffic: ' + (Math.random() * 10 + 1).toFixed(1) + ' Gbps',
+                    'Duration: 00:' + String(Math.floor(Math.random() * 59)).padStart(2, '0') + ':' + String(Math.floor(Math.random() * 59)).padStart(2, '0'),
+                    'Source: 45.77.232.' + Math.floor(Math.random() * 255)
+                ],
+                rat: [
+                    'IP: 103.27.45.' + Math.floor(Math.random() * 255),
+                    'Session: RAT-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+                    'Command: ' + ['screenshot', 'keylog', 'file_list', 'webcam', 'mic'][Math.floor(Math.random() * 5)],
+                    'Status: Online',
+                    'OS: Windows 10/11'
+                ],
+                osint: [
+                    'Keyword: ' + ['admin', 'panel', 'login', 'server', 'database'][Math.floor(Math.random() * 5)],
+                    'Results: ' + Math.floor(Math.random() * 1000 + 1),
+                    'Source: ' + ['Shodan', 'Censys', 'Google', 'GitHub', 'Twitter'][Math.floor(Math.random() * 5)],
+                    'IP: 103.27.45.' + Math.floor(Math.random() * 255),
+                    'Domain: ' + ['example.com', 'test.org', 'demo.net', 'sample.io'][Math.floor(Math.random() * 4)]
+                ],
+                payload: [
+                    'Name: ' + ['update_service', 'system_check', 'driver_updater', 'security_patch'][Math.floor(Math.random() * 4)] + '.exe',
+                    'Size: ' + (Math.random() * 800 + 200).toFixed(1) + ' KB',
+                    'Format: ' + ['PE32', 'ELF', 'Mach-O'][Math.floor(Math.random() * 3)],
+                    'Encryption: AES-256',
+                    'Packer: UPX'
+                ]
+            };
+
+            const msg = messages[type][Math.floor(Math.random() * messages[type].length)];
+            const detail = details[type][Math.floor(Math.random() * details[type].length)];
+
+            const now = new Date();
+            const time = now.toLocaleString('id-ID');
+            const timeShort = now.toLocaleTimeString('id-ID');
+
+            return {
+                id: 'LOG-' + String(++logIdCounter).padStart(4, '0'),
+                type: type,
+                status: status,
+                icon: logIcons[type] || 'fa-file',
+                title: msg,
+                description: detail,
+                time: time,
+                timeShort: timeShort,
+                timestamp: now.getTime()
+            };
+        }
+
+        // Initialize logs
+        function initLogs() {
+            // Load from localStorage
+            const saved = localStorage.getItem('darknet_logs');
+            if (saved) {
+                try {
+                    logs = JSON.parse(saved);
+                    logIdCounter = logs.length;
+                } catch (e) {
+                    logs = [];
+                }
+            }
+
+            // If empty, generate 15 default logs
+            if (logs.length === 0) {
+                for (let i = 0; i < 15; i++) {
+                    logs.push(generateLog());
+                }
+                saveLogs();
+            }
+
+            renderLogs();
+        }
+
+        function saveLogs() {
+            localStorage.setItem('darknet_logs', JSON.stringify(logs));
+        }
+
+        function renderLogs() {
+            const search = document.getElementById('searchLog').value.toLowerCase();
+            const typeFilter = document.getElementById('filterType').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+
+            let filtered = logs;
+
+            // Filter by search
+            if (search) {
+                filtered = filtered.filter(log =>
+                    log.title.toLowerCase().includes(search) ||
+                    log.description.toLowerCase().includes(search)
+                );
+            }
+
+            // Filter by type
+            if (typeFilter !== 'all') {
+                filtered = filtered.filter(log => log.type === typeFilter);
+            }
+
+            // Filter by status
+            if (statusFilter !== 'all') {
+                filtered = filtered.filter(log => log.status === statusFilter);
+            }
+
+            // Sort by timestamp (newest first)
+            filtered.sort((a, b) => b.timestamp - a.timestamp);
+
+            // Update stats
+            document.getElementById('totalLogs').textContent = filtered.length;
+            document.getElementById('successLogs').textContent = filtered.filter(l => l.status === 'success').length;
+            document.getElementById('dangerLogs').textContent = filtered.filter(l => l.status === 'danger').length;
+            document.getElementById('warningLogs').textContent = filtered.filter(l => l.status === 'warning').length;
+
+            const logList = document.getElementById('logList');
+            const sub = document.getElementById('logSub');
+
+            if (filtered.length === 0) {
+                sub.textContent = 'Tidak ada log yang cocok';
+                logList.innerHTML = `
+                    <div class="log-empty">
+                        <i class="fas fa-file-alt"></i>
+                        <div>Tidak ada log</div>
+                        <div style="font-size:12px; color:#444;">Coba ubah filter atau tambahkan test log</div>
+                    </div>
+                `;
+                return;
+            }
+
+            sub.textContent = `Menampilkan ${filtered.length} log (${logs.length} total)`;
+
+            let html = '';
+            filtered.forEach(log => {
+                const statusLabels = {
+                    success: '✅ Success',
+                    danger: '❌ Danger',
+                    warning: '⚠️ Warning',
+                    info: 'ℹ️ Info'
+                };
+                const statusClasses = {
+                    success: 'success',
+                    danger: 'danger',
+                    warning: 'warning',
+                    info: 'info'
+                };
+
+                html += `
+                    <div class="log-item">
+                        <div class="icon"><i class="fas ${log.icon}"></i></div>
+                        <div class="content">
+                            <div class="title-log">${log.title}</div>
+                            <div class="desc-log">${log.description}</div>
+                            <span class="status-badge ${statusClasses[log.status]}">${statusLabels[log.status] || log.status}</span>
+                        </div>
+                        <div class="time-log">${log.timeShort}</div>
+                    </div>
+                `;
+            });
+
+            logList.innerHTML = html;
+        }
+
+        function applyFilter() {
+            renderLogs();
+        }
+
+        function clearFilter() {
+            document.getElementById('searchLog').value = '';
+            document.getElementById('filterType').value = 'all';
+            document.getElementById('filterStatus').value = 'all';
+            renderLogs();
+        }
+
+        function addTestLog() {
+            const newLog = generateLog();
+            logs.push(newLog);
+            saveLogs();
+            renderLogs();
+            alert('✅ Log test berhasil ditambahkan!\n\n📋 ' + newLog.title + '\n🕐 ' + newLog.time);
+        }
+
+        // ============================================================
+        // ===== AUTO REFRESH LOGS (setiap 5 detik) =====
+        // ============================================================
+        let autoRefreshInterval;
+
+        function startAutoRefresh() {
+            // Generate new log randomly every 5-15 seconds
+            autoRefreshInterval = setInterval(() => {
+                if (Math.random() > 0.6) {
+                    const newLog = generateLog();
+                    logs.push(newLog);
+                    // Keep only last 100 logs
+                    if (logs.length > 100) {
+                        logs = logs.slice(-100);
+                    }
+                    saveLogs();
+                    renderLogs();
+                }
+            }, 5000 + Math.random() * 10000);
+        }
+
+        // ============================================================
+        // ===== INIT =====
+        // ============================================================
+        initLogs();
+        startAutoRefresh();
+
+        // Re-render when switching tab back
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                renderLogs();
+            }
+        });
+    </script>
+
+</body>
+</html>

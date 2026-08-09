@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings — DarkNet Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0B0A14; color: #F3F1FA; font-family: 'Inter', sans-serif; min-height: 100vh; padding: 20px; }
+        .bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.2; }
+        .bg-blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.25; }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+        .glass { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; backdrop-filter: blur(20px) saturate(140%); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        .wrapper { max-width: 800px; margin: 0 auto; }
+        .header-dash { padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .header-dash .greeting h1 { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p { font-size: 13px; color: #888; margin-top: 2px; }
+        .header-dash .user-info { display: flex; align-items: center; gap: 14px; }
+        .header-dash .user-info .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #9B7BFF, #FF7BC4); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; }
+        .header-dash .user-info .name { font-weight: 600; font-size: 14px; }
+        .header-dash .user-info .role { font-size: 11px; color: #888; }
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 10px; background: rgba(155,123,255,0.1); border: 1px solid rgba(155,123,255,0.2); color: #9B7BFF; text-decoration: none; font-size: 13px; font-weight: 500; transition: 0.3s; cursor: pointer; }
+        .back-btn:hover { background: rgba(155,123,255,0.2); }
+
+        .settings-box { padding: 30px; max-width: 600px; margin: 0 auto; }
+        .settings-box .title { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 600; margin-bottom: 4px; text-align: center; }
+        .settings-box .sub { font-size: 13px; color: #888; margin-bottom: 16px; text-align: center; }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04); flex-wrap: wrap; gap: 8px; }
+        .setting-item .label { font-weight: 500; font-size: 14px; }
+        .setting-item .desc { font-size: 12px; color: #666; }
+        .setting-item select, .setting-item input { padding: 6px 14px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #F3F1FA; font-size: 13px; font-family: 'JetBrains Mono', monospace; }
+        .setting-item select:focus, .setting-item input:focus { outline: none; border-color: #9B7BFF; }
+        .btn-save-settings { width: 100%; padding: 14px; border-radius: 10px; background: linear-gradient(135deg, #9B7BFF, #7c3aed); color: #fff; border: none; font-weight: 700; font-size: 16px; cursor: pointer; transition: 0.3s; margin-top: 16px; }
+        .btn-save-settings:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(155,123,255,0.3); }
+        .toggle-switch { width: 44px; height: 24px; background: rgba(255,255,255,0.1); border-radius: 30px; cursor: pointer; transition: 0.3s; position: relative; }
+        .toggle-switch.active { background: #9B7BFF; }
+        .toggle-switch .dot { width: 18px; height: 18px; background: #fff; border-radius: 50%; position: absolute; top: 3px; left: 3px; transition: 0.3s; }
+        .toggle-switch.active .dot { left: 23px; }
+        @media (max-width: 600px) { .header-dash { flex-direction: column; align-items: stretch; text-align: center; } .header-dash .user-info { justify-content: center; } .setting-item { flex-direction: column; align-items: stretch; } }
+    </style>
+</head>
+<body>
+    <video class="bg-video" autoplay muted loop playsinline><source src="assets/intro.mp4" type="video/mp4"></video>
+    <div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+    <audio id="bgSound" loop preload="auto"><source src="assets/music.mp3" type="audio/mpeg"></audio>
+
+    <div class="wrapper">
+        <header class="header-dash glass">
+            <div class="greeting"><h1><i class="fas fa-cog" style="color:#9B7BFF;"></i> Settings</h1><p>Konfigurasi sistem</p></div>
+            <div class="user-info"><div class="avatar" id="dashAvatar">Z</div><div><div class="name" id="dashName">zii17</div><div class="role" id="dashRole">ADMIN</div></div><a href="private.html" class="back-btn"><i class="fas fa-arrow-left"></i> Kembali</a></div>
+        </header>
+
+        <div class="settings-box glass">
+            <div class="title">⚙️ Pengaturan</div>
+            <div class="sub">Atur konfigurasi sistem</div>
+
+            <div class="setting-item"><div><div class="label">Dark Mode</div><div class="desc">Tema gelap/terang</div></div><div class="toggle-switch active" onclick="this.classList.toggle('active')"><div class="dot"></div></div></div>
+            <div class="setting-item"><div><div class="label">Auto-Start Attacks</div><div class="desc">Mulai serangan otomatis</div></div><div class="toggle-switch" onclick="this.classList.toggle('active')"><div class="dot"></div></div></div>
+            <div class="setting-item"><div><div class="label">Log Level</div><div class="desc">Tingkat detail log</div></div><select id="logLevel"><option value="Verbose">Verbose</option><option value="Info" selected>Info</option><option value="Warning">Warning</option><option value="Error">Error</option></select></div>
+            <div class="setting-item"><div><div class="label">Auto Refresh</div><div class="desc">Detik antara refresh</div></div><input type="number" id="autoRefresh" value="10" min="1" max="60" style="width:80px;"></div>
+            <div class="setting-item"><div><div class="label">Session Timeout</div><div class="desc">Menit sebelum timeout</div></div><input type="number" id="sessionTimeout" value="30" min="5" max="120" style="width:80px;"></div>
+
+            <button class="btn-save-settings" onclick="saveSettings()"><i class="fas fa-save"></i> Simpan Pengaturan</button>
+
+            <div style="margin-top:14px; padding:12px; background:rgba(0,0,0,0.2); border-radius:10px; font-size:12px; color:#555; text-align:center;">
+                <i class="fas fa-info-circle"></i> Pengaturan disimpan di localStorage
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sound = document.getElementById('bgSound');
+        document.addEventListener("click", function playOnClick() { sound.play(); document.removeEventListener("click", playOnClick); document.removeEventListener("touchstart", playOnClick); }, { once: true });
+        document.addEventListener("touchstart", function playOnTouch() { sound.play(); document.removeEventListener("click", playOnTouch); document.removeEventListener("touchstart", playOnTouch); }, { once: true });
+
+        function loadUserData() { const userData = localStorage.getItem('currentUser'); if (userData) { const user = JSON.parse(userData); const username = user.username || 'zii17'; const role = user.role || 'admin'; document.getElementById('dashName').textContent = username; document.getElementById('dashRole').textContent = role.toUpperCase(); document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase(); } }
+        loadUserData();
+
+        // Load settings from localStorage
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('darknet_settings'));
+            if (settings) {
+                if (settings.logLevel) document.getElementById('logLevel').value = settings.logLevel;
+                if (settings.autoRefresh) document.getElementById('autoRefresh').value = settings.autoRefresh;
+                if (settings.sessionTimeout) document.getElementById('sessionTimeout').value = settings.sessionTimeout;
+                // Toggle switches
+                const toggles = document.querySelectorAll('.toggle-switch');
+                if (settings.darkMode !== undefined) {
+                    if (settings.darkMode) toggles[0].classList.add('active');
+                    else toggles[0].classList.remove('active');
+                }
+                if (settings.autoStart !== undefined) {
+                    if (settings.autoStart) toggles[1].classList.add('active');
+                    else toggles[1].classList.remove('active');
+                }
+            }
+        }
+
+        function saveSettings() {
+            const logLevel = document.getElementById('logLevel').value;
+            const autoRefresh = document.getElementById('autoRefresh').value;
+            const sessionTimeout = document.getElementById('sessionTimeout').value;
+            const toggles = document.querySelectorAll('.toggle-switch');
+            const darkMode = toggles[0].classList.contains('active');
+            const autoStart = toggles[1].classList.contains('active');
+
+            const settings = { logLevel, autoRefresh, sessionTimeout, darkMode, autoStart };
+            localStorage.setItem('darknet_settings', JSON.stringify(settings));
+            alert('✅ Pengaturan berhasil disimpan!');
+        }
+
+        loadSettings();
+    </script>
+</body>
+</html>

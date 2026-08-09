@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DLL Injector — DarkNet Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0B0A14; color: #F3F1FA; font-family: 'Inter', sans-serif; min-height: 100vh; padding: 20px; }
+        .bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.2; }
+        .bg-blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.25; }
+        .blob-1 { width: 500px; height: 500px; background: #9B7BFF; top: -150px; left: -100px; animation: float1 22s infinite; }
+        .blob-2 { width: 450px; height: 450px; background: #FF7BC4; bottom: -150px; right: -100px; animation: float2 26s infinite; }
+        .blob-3 { width: 400px; height: 400px; background: #63E7D6; top: 40%; left: 50%; opacity: 0.15; animation: float3 30s infinite; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(60px,80px); } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+        @keyframes float3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.2); } }
+        .glass { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; backdrop-filter: blur(20px) saturate(140%); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        .wrapper { max-width: 800px; margin: 0 auto; }
+        .header-dash { padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .header-dash .greeting h1 { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; }
+        .header-dash .greeting h1 span { color: #9B7BFF; }
+        .header-dash .greeting p { font-size: 13px; color: #888; margin-top: 2px; }
+        .header-dash .user-info { display: flex; align-items: center; gap: 14px; }
+        .header-dash .user-info .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #9B7BFF, #FF7BC4); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; }
+        .header-dash .user-info .name { font-weight: 600; font-size: 14px; }
+        .header-dash .user-info .role { font-size: 11px; color: #888; }
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 10px; background: rgba(155,123,255,0.1); border: 1px solid rgba(155,123,255,0.2); color: #9B7BFF; text-decoration: none; font-size: 13px; font-weight: 500; transition: 0.3s; cursor: pointer; }
+        .back-btn:hover { background: rgba(155,123,255,0.2); }
+
+        .injector-box { padding: 30px; max-width: 600px; margin: 0 auto; }
+        .injector-box .title { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 600; margin-bottom: 4px; text-align: center; }
+        .injector-box .sub { font-size: 13px; color: #888; margin-bottom: 16px; text-align: center; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; color: #888; font-weight: 500; margin-bottom: 4px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #F3F1FA; font-size: 13px; font-family: 'JetBrains Mono', monospace; transition: 0.3s; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #9B7BFF; }
+        .form-group input::placeholder { color: #555; }
+        .form-group select option { background: #1a1a2e; }
+        .btn-inject { width: 100%; padding: 14px; border-radius: 10px; background: linear-gradient(135deg, #9B7BFF, #7c3aed); color: #fff; border: none; font-weight: 700; font-size: 16px; cursor: pointer; transition: 0.3s; margin-top: 4px; }
+        .btn-inject:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(155,123,255,0.3); }
+        .log-inject { margin-top: 16px; padding: 16px; background: rgba(0,0,0,0.2); border-radius: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #888; min-height: 80px; border: 1px solid rgba(255,255,255,0.04); display: none; }
+        @media (max-width: 600px) { .header-dash { flex-direction: column; align-items: stretch; text-align: center; } .header-dash .user-info { justify-content: center; } }
+    </style>
+</head>
+<body>
+    <video class="bg-video" autoplay muted loop playsinline><source src="assets/intro.mp4" type="video/mp4"></video>
+    <div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+    <audio id="bgSound" loop preload="auto"><source src="assets/music.mp3" type="audio/mpeg"></audio>
+
+    <div class="wrapper">
+        <header class="header-dash glass">
+            <div class="greeting"><h1><i class="fas fa-cubes" style="color:#9B7BFF;"></i> DLL <span>Injector</span></h1><p>Inject DLL ke proses target</p></div>
+            <div class="user-info"><div class="avatar" id="dashAvatar">Z</div><div><div class="name" id="dashName">zii17</div><div class="role" id="dashRole">ADMIN</div></div><a href="private.html" class="back-btn"><i class="fas fa-arrow-left"></i> Kembali</a></div>
+        </header>
+
+        <div class="injector-box glass">
+            <div class="title">💉 DLL Injector</div>
+            <div class="sub">Inject DLL ke dalam proses</div>
+
+            <div class="form-group"><label>Process ID (PID)</label><input type="text" id="injectPID" placeholder="1234"></div>
+            <div class="form-group"><label>DLL Path</label><input type="text" id="injectDLL" value="C:\payload.dll" placeholder="C:\path\to.dll"></div>
+            <div class="form-group"><label>Method</label><select id="injectMethod"><option value="CreateRemoteThread">CreateRemoteThread</option><option value="NtCreateThreadEx">NtCreateThreadEx</option><option value="QueueUserAPC">QueueUserAPC</option></select></div>
+
+            <button class="btn-inject" onclick="injectDLL()"><i class="fas fa-syringe"></i> Inject DLL</button>
+
+            <div class="log-inject" id="injectLog"></div>
+        </div>
+    </div>
+
+    <script>
+        const sound = document.getElementById('bgSound');
+        document.addEventListener("click", function playOnClick() { sound.play(); document.removeEventListener("click", playOnClick); document.removeEventListener("touchstart", playOnClick); }, { once: true });
+        document.addEventListener("touchstart", function playOnTouch() { sound.play(); document.removeEventListener("click", playOnTouch); document.removeEventListener("touchstart", playOnTouch); }, { once: true });
+
+        function loadUserData() { const userData = localStorage.getItem('currentUser'); if (userData) { const user = JSON.parse(userData); const username = user.username || 'zii17'; const role = user.role || 'admin'; document.getElementById('dashName').textContent = username; document.getElementById('dashRole').textContent = role.toUpperCase(); document.getElementById('dashAvatar').textContent = username.charAt(0).toUpperCase(); } }
+        loadUserData();
+
+        function injectDLL() {
+            const pid = document.getElementById('injectPID').value.trim() || '1234';
+            const dll = document.getElementById('injectDLL').value.trim() || 'C:\\payload.dll';
+            const method = document.getElementById('injectMethod').value;
+            const log = document.getElementById('injectLog');
+            log.style.display = 'block';
+            log.innerHTML = `⏳ Injecting DLL into PID ${pid}...\n📦 DLL: ${dll}\n⚡ Method: ${method}\n`;
+            setTimeout(() => {
+                const success = Math.random() > 0.15;
+                if (success) {
+                    log.innerHTML += `\n✅ Injection successful!\n🔗 DLL loaded at: 0x${Math.floor(Math.random() * 0x7FFF).toString(16)}\n📊 Status: Injected`;
+                    alert('✅ DLL berhasil di-inject ke PID ' + pid + '!');
+                } else {
+                    log.innerHTML += `\n❌ Injection failed!\n⚠️ Error: Access denied (0x5)`;
+                    alert('❌ Injection gagal! Access denied.');
+                }
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
